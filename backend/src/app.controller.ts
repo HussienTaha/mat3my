@@ -12,6 +12,7 @@ import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.router
 import { ordersRouter, publicOrdersRouter } from "./modules/orders/orders.router.js";
 import { paymentsRouter } from "./modules/payments/payments.router.js";
 import { inventoryRouter } from "./modules/inventory/inventory.router.js";
+import { reportsRouter } from "./modules/reports/reports.router.js";
 
 export function createApp(): Express {
   const app = express();
@@ -32,6 +33,7 @@ export function createApp(): Express {
   app.use("/api/public/tables", publicOrdersRouter); // Sprint 4 customer menu + order
   app.use("/api/payments", paymentsRouter); // Sprint 6
   app.use("/api/inventory", inventoryRouter); // Sprint 7
+  app.use("/api/reports", reportsRouter); // Sprint 8
 
   app.use(notFound);
   app.use(errorHandler);
