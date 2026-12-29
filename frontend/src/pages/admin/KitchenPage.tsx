@@ -7,7 +7,11 @@ import { staffSocket } from "../../services/socket";
 import { orderStatusLabels, type Order } from "../../types/order";
 
 function waitMinutes(createdAt: string, now: number) {
-  return Math.floor((now - new Date(createdAt).getTime()) / 60000);
+  return Math.max(0, Math.floor((now - new Date(createdAt).getTime()) / 60000));
+}
+function waitClock(createdAt: string, now: number) {
+  const seconds = Math.max(0, Math.floor((now - new Date(createdAt).getTime()) / 1000));
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
 export default function KitchenPage() {
