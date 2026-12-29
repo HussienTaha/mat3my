@@ -10,6 +10,7 @@ import { usersRouter } from "./modules/users/users.router.js";
 import { menuRouter } from "./modules/menu/menu.router.js";
 import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.router.js";
 import { ordersRouter, publicOrdersRouter } from "./modules/orders/orders.router.js";
+import { paymentsRouter } from "./modules/payments/payments.router.js";
 
 export function createApp(): Express {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp(): Express {
   app.use("/api/public/tables", publicTablesRouter); // Sprint 3 customer QR
   app.use("/api/orders", ordersRouter); // Sprint 4
   app.use("/api/public/tables", publicOrdersRouter); // Sprint 4 customer menu + order
+  app.use("/api/payments", paymentsRouter); // Sprint 6
 
   app.use(notFound);
   app.use(errorHandler);

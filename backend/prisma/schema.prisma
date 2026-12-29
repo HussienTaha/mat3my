@@ -219,3 +219,60 @@ model OrderItemModifier {
   @@index([orderItemId])
   @@map("order_item_modifiers")
 }
+
+model Setting {
+  id             Int @id @default(1)
+  taxPercent     Int @default(14) @map("tax_percent")
+  servicePercent Int @default(12) @map("service_percent")
+
+  @@map("settings")
+}
+
+model Shift {
+  id               Int       @id @default(autoincrement())
+  cashierId        Int       @map("cashier_id")
+  openingCashCents Int       @map("opening_cash_cents")
+  countedCashCents Int?      @map("counted_cash_cents")
+  openedAt         DateTime  @default(now()) @map("opened_at") @db.Timestamptz
+  closedAt         DateTime? @map("closed_at") @db.Timestamptz
+  payments         Payment[]
+
+  @@index([cashierId, closedAt])
+  @@map("shifts")
+}
+
+model Invoice {
+  id              Int       @id @default(autoincrement())
+  sessionId       Int?      @map("session_id")
+  tableId         Int?      @map("table_id")
+  subtotalCents   Int       @map("subtotal_cents")
+  discountCents   Int       @default(0) @map("discount_cents")
+  taxCents        Int       @map("tax_cents")
+  serviceCents    Int       @map("service_cents")
+  totalCents      Int       @map("total_cents")
+  status          String    @default("PAID")
+  cancelReason    String?   @map("cancel_reason")
+  payments        Payment[]
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([sessionId])
+  @@map("invoices")
+}
+
+model Payment {
+  id            Int      @id @default(autoincrement())
+  invoiceId     Int      @map("invoice_id")
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  shiftId       Int?     @map("shift_id")
+  shift         Shift?   @relation(fields: [shiftId], references: [id])
+  method        String
+  amountCents   Int      @map("amount_cents")
+  status        String   @default("COMPLETED")
+  provider      String?
+  providerTxnId String?  @map("provider_txn_id")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([invoiceId])
+  @@index([shiftId])
+  @@map("payments")
+}

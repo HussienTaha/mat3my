@@ -1,0 +1,52 @@
+import type { Response } from "express";
+import { AppError } from "../../utils/AppError.js";
+import type { AuthRequest } from "../../utils/request.types.js";
+import { paymentsService } from "./payments.service.js";
+import {
+  cancelInvoiceSchema, closeShiftSchema, openShiftSchema, paySessionSchema, settingsSchema,
+} from "./payments.validation.js";
+
+function idParam(req: AuthRequest): number {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) throw new AppError(400, "Invalid id");
+  return id;
+}
+
+export async function getSettings(_req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await paymentsService.settings() });
+}
+export async function updateSettings(req: AuthRequest, res: Response) {
+  const dto = settingsSchema.parse(req.body);
+  res.json({ success: true, data: await paymentsService.updateSettings(dto.taxPercent, dto.servicePercent) });
+}
+export async function tableBill(req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await paymentsService.bill(idParam(req)) });
+}
+export async function payTable(req: AuthRequest, res: Response) {
+  const invoice = await paymentsService.pay(req.user!, idParam(req), paySessionSchema.parse(req.body));
+  res.status(201).json({ success: true, data: invoice });
+}
+export async function listInvoices(req: AuthRequest, res: Response) {
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
+  const result = await paymentsService.listInvoices(page, limit);
+  res.json({
+    success: true, data: result.invoices,
+    pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages },
+  });
+}
+export async function cancelInvoice(req: AuthRequest, res: Response) {
+  const dto = cancelInvoiceSchema.parse(req.body);
+  res.json({ success: true, data: await paymentsService.cancelInvoice(req.user!, idParam(req), dto.reason) });
+}
+export async function openShift(req: AuthRequest, res: Response) {
+  const dto = openShiftSchema.parse(req.body);
+  res.status(201).json({ success: true, data: await paymentsService.openShift(req.user!, dto.openingCashCents) });
+}
+export async function currentShift(req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await paymentsService.currentShift(req.user!) });
+}
+export async function closeShift(req: AuthRequest, res: Response) {
+  const dto = closeShiftSchema.parse(req.body);
+  res.json({ success: true, data: await paymentsService.closeShift(req.user!, dto.countedCashCents) });
+}
