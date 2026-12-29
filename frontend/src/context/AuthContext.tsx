@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api } from "../api/client";
+import { authService } from "../services/auth.service";
 import type { User } from "../types/auth";
 
 interface AuthState {
@@ -17,26 +17,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get("/auth/me")
-      .then((res) => setUser(res.data.data))
+    authService.me()
+      .then(setUser)
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
 
   const login = useCallback(async (username: string, password: string): Promise<User> => {
-    const res = await api.post("/auth/login", { username, password });
-    setUser(res.data.data.user);
-    return res.data.data.user;
+    const loggedIn = await authService.login(username, password);
+    setUser(loggedIn);
+    return loggedIn;
   }, []);
 
   const pinLogin = useCallback(async (username: string, pin: string): Promise<User> => {
-    const res = await api.post("/auth/pin-login", { username, pin });
-    setUser(res.data.data.user);
-    return res.data.data.user;
+    const loggedIn = await authService.pinLogin(username, pin);
+    setUser(loggedIn);
+    return loggedIn;
   }, []);
 
   const logout = useCallback(async () => {
-    await api.post("/auth/logout").catch(() => undefined);
+    await authService.logout();
     setUser(null);
   }, []);
 

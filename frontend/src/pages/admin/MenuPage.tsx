@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, Loader2, Plus } from "lucide-react";
-import { api, apiErrorMessage } from "../../api/client";
+import { Archive, Plus } from "lucide-react";
+import { apiErrorMessage } from "../../api/client";
+import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
+import { menuService } from "../../services/menu.service";
 import { egp, type Category, type Ingredient, type MenuItem } from "../../types/menu";
 
 const inputClass = "w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 outline-none focus:border-amber-500";
@@ -20,14 +22,14 @@ export default function MenuPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [c, i, g] = await Promise.all([
-        api.get("/menu/categories"), api.get("/menu/items"), api.get("/menu/ingredients"),
+      const [cats, menuItems, ings] = await Promise.all([
+        menuService.listCategories(), menuService.listItems(), menuService.listIngredients(),
       ]);
-      setCategories(c.data.data);
-      setItems(i.data.data);
-      setIngredients(g.data.data);
-      if (!itemForm.categoryId && c.data.data[0]) {
-        setItemForm((f) => ({ ...f, categoryId: c.data.data[0].id }));
+      setCategories(cats);
+      setItems(menuItems);
+      setIngredients(ings);
+      if (!itemForm.categoryId && cats[0]) {
+        setItemForm((f) => ({ ...f, categoryId: cats[0].id }));
       }
     } catch (err) { setError(apiErrorMessage(err)); }
     finally { setLoading(false); }
@@ -37,18 +39,18 @@ export default function MenuPage() {
 
   async function addCategory(e: FormEvent) {
     e.preventDefault();
-    try { await api.post("/menu/categories", { name: catName }); setCatName(""); await load(); }
+    try { await menuService.createCategory(catName); setCatName(""); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function addIngredient(e: FormEvent) {
     e.preventDefault();
-    try { await api.post("/menu/ingredients", { name: ingName }); setIngName(""); await load(); }
+    try { await menuService.createIngredient(ingName); setIngName(""); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function addItem(e: FormEvent) {
     e.preventDefault();
     try {
-      await api.post("/menu/items", {
+      await menuService.createItem({
         categoryId: itemForm.categoryId, name: itemForm.name,
         description: itemForm.description || undefined,
         priceCents: Math.round(parseFloat(itemForm.price) * 100),
@@ -58,11 +60,11 @@ export default function MenuPage() {
     } catch (err) { setError(apiErrorMessage(err)); }
   }
   async function toggleAvailable(item: MenuItem) {
-    try { await api.patch(`/menu/items/${item.id}`, { isAvailable: !item.isAvailable }); await load(); }
+    try { await menuService.setAvailable(item.id, !item.isAvailable); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function archiveItem(item: MenuItem) {
-    try { await api.patch(`/menu/items/${item.id}`, { isArchived: true }); await load(); }
+    try { await menuService.archiveItem(item.id); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   function openIngredients(item: MenuItem) {
@@ -76,23 +78,22 @@ export default function MenuPage() {
   async function saveIngredients() {
     if (!editing) return;
     try {
-      await api.put(`/menu/items/${editing.id}/ingredients`, {
-        ingredients: Object.entries(links).map(([ingredientId, v]) => ({
+      await menuService.setItemIngredients(editing.id,
+        Object.entries(links).map(([ingredientId, v]) => ({
           ingredientId: Number(ingredientId), isDefault: v.isDefault, isRemovable: true,
           extraPriceCents: v.isDefault ? 0 : Math.round(parseFloat(v.extraPrice || "0") * 100),
-        })),
-      });
+        })));
       setEditing(null);
       await load();
     } catch (err) { setError(apiErrorMessage(err)); }
   }
 
-  if (loading) return <div className="flex justify-center py-16"><Loader2 className="animate-spin text-stone-400" size={32} /></div>;
+  if (loading) return <PageSpinner />;
 
   return (
     <div className="space-y-8">
       <h1 className="text-2xl font-bold text-stone-900">المنيو</h1>
-      {error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      <ErrorAlert message={error} />
 
       <section className="grid gap-4 md:grid-cols-2">
         <form onSubmit={addCategory} className="rounded-2xl bg-white p-5 shadow-sm">
@@ -173,7 +174,7 @@ export default function MenuPage() {
           </div>
         ))}
         {categories.length === 0 && (
-          <p className="rounded-2xl bg-white p-8 text-center text-stone-500">ابدأ بإضافة أول تصنيف، وبعدين الأصناف والمكونات.</p>
+          <EmptyState message="ابدأ بإضافة أول تصنيف، وبعدين الأصناف والمكونات." />
         )}
       </section>
 

@@ -1,39 +1,51 @@
+import { lazy, Suspense, type ReactNode } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import DashboardLayout from "./components/layout/DashboardLayout";
+import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import DashboardPage from "./pages/admin/DashboardPage";
-import StaffPage from "./pages/admin/StaffPage";
-import MenuPage from "./pages/admin/MenuPage";
-import LoginPage from "./pages/public/LoginPage";
-import type { ReactNode } from "react";
+import type { Role } from "./types/auth";
 
-function Protected({ children }: { children: ReactNode }) {
+// Route-level code splitting: each admin page loads only when opened.
+const LoginPage = lazy(() => import("./pages/public/LoginPage"));
+const DashboardPage = lazy(() => import("./pages/admin/DashboardPage"));
+const StaffPage = lazy(() => import("./pages/admin/StaffPage"));
+const MenuPage = lazy(() => import("./pages/admin/MenuPage"));
+
+function FullSpinner() {
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-stone-950" role="status" aria-label="جاري التحميل">
+      <Loader2 className="animate-spin text-amber-500" size={36} />
+    </div>
+  );
+}
+
+function Protected({ children, roles }: { children: ReactNode; roles?: Role[] }) {
   const { user, loading } = useAuth();
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-950">
-        <Loader2 className="animate-spin text-amber-500" size={36} />
-      </div>
-    );
-  }
-  return user ? <>{children}</> : <Navigate to="/login" replace />;
+  if (loading) return <FullSpinner />;
+  if (!user) return <Navigate to="/login" replace />;
+  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  return <>{children}</>;
 }
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/login" element={<LoginPage />} />
-          <Route element={<Protected><DashboardLayout /></Protected>}>
-            <Route index element={<DashboardPage />} />
-            <Route path="staff" element={<StaffPage />} />
-            <Route path="menu" element={<MenuPage />} />
-          </Route>
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <Suspense fallback={<FullSpinner />}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route element={<Protected><DashboardLayout /></Protected>}>
+                <Route index element={<DashboardPage />} />
+                <Route path="staff" element={<Protected roles={["ADMIN", "MANAGER"]}><StaffPage /></Protected>} />
+                <Route path="menu" element={<Protected roles={["ADMIN", "MANAGER"]}><MenuPage /></Protected>} />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 }

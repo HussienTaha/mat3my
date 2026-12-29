@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Loader2, Plus, UserX, UserCheck } from "lucide-react";
-import { api, apiErrorMessage } from "../../api/client";
+import { apiErrorMessage } from "../../api/client";
+import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
+import { usersService } from "../../services/users.service";
 import { roleLabels, type Role, type User } from "../../types/auth";
 
 const roles = Object.keys(roleLabels) as Role[];
@@ -16,8 +18,7 @@ export default function StaffPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get("/users");
-      setUsers(res.data.data);
+setUsers(await usersService.list());
     } catch (err) {
       setError(apiErrorMessage(err));
     } finally {
@@ -32,7 +33,7 @@ export default function StaffPage() {
     setBusy(true);
     setError("");
     try {
-      await api.post("/users", { ...form, pin: form.pin || undefined });
+      await usersService.create({ ...form, pin: form.pin || undefined });
       setForm({ username: "", name: "", password: "", pin: "", role: "WAITER" });
       setShowForm(false);
       await load();
@@ -45,7 +46,7 @@ export default function StaffPage() {
 
   async function toggleActive(user: User) {
     try {
-      await api.patch(`/users/${user.id}`, { isActive: !user.isActive });
+      await usersService.setActive(user.id, !user.isActive);
       await load();
     } catch (err) {
       setError(apiErrorMessage(err));
@@ -64,7 +65,7 @@ export default function StaffPage() {
         </button>
       </div>
 
-      {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
+      <div className="mb-4"><ErrorAlert message={error} /></div>
 
       {showForm && (
         <form onSubmit={createUser} className="mb-6 grid gap-3 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-2">
@@ -83,9 +84,9 @@ export default function StaffPage() {
       )}
 
       {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="animate-spin text-stone-400" size={32} /></div>
+        <PageSpinner />
       ) : users.length === 0 ? (
-        <p className="rounded-2xl bg-white p-8 text-center text-stone-500">مفيش موظفين لسه، ضيف أول موظف.</p>
+        <EmptyState message="مفيش موظفين لسه، ضيف أول موظف." />
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
           <table className="w-full min-w-[560px] text-right text-sm">

@@ -1,0 +1,36 @@
+import { api } from "../api/client";
+import type { Category, Ingredient, MenuItem } from "../types/menu";
+
+export interface ItemIngredientInput {
+  ingredientId: number; isDefault: boolean; isRemovable: boolean; extraPriceCents: number;
+}
+
+export const menuService = {
+  async listCategories(): Promise<Category[]> {
+    return (await api.get("/menu/categories")).data.data;
+  },
+  async createCategory(name: string): Promise<Category> {
+    return (await api.post("/menu/categories", { name })).data.data;
+  },
+  async listItems(): Promise<MenuItem[]> {
+    return (await api.get("/menu/items")).data.data;
+  },
+  async createItem(input: { categoryId: number; name: string; description?: string; priceCents: number }): Promise<MenuItem> {
+    return (await api.post("/menu/items", input)).data.data;
+  },
+  async setAvailable(id: number, isAvailable: boolean): Promise<MenuItem> {
+    return (await api.patch(`/menu/items/${id}`, { isAvailable })).data.data;
+  },
+  async archiveItem(id: number): Promise<MenuItem> {
+    return (await api.patch(`/menu/items/${id}`, { isArchived: true })).data.data;
+  },
+  async listIngredients(): Promise<Ingredient[]> {
+    return (await api.get("/menu/ingredients")).data.data;
+  },
+  async createIngredient(name: string): Promise<Ingredient> {
+    return (await api.post("/menu/ingredients", { name })).data.data;
+  },
+  async setItemIngredients(id: number, ingredients: ItemIngredientInput[]): Promise<MenuItem> {
+    return (await api.put(`/menu/items/${id}/ingredients`, { ingredients })).data.data;
+  },
+};
