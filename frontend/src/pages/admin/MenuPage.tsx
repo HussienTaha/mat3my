@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, Plus } from "lucide-react";
+import { Archive, Layers, Plus, Salad, UtensilsCrossed } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
 import { egp, type Category, type Ingredient, type MenuItem } from "../../types/menu";
 
-const inputClass = "w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 outline-none focus:border-amber-500";
+const inputClass = "w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-2 focus:ring-amber-500/20";
+const labelClass = "mb-1.5 block text-sm font-semibold text-stone-700";
 
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
@@ -92,15 +93,35 @@ export default function MenuPage() {
 
   return (
     <div className="space-y-8">
-      <h1 className="text-2xl font-bold text-stone-900">المنيو</h1>
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">المنيو</h1>
+          <p className="mt-1 text-stone-500">التصنيفات والأصناف والمكونات القابلة للتخصيص.</p>
+        </div>
+        <dl className="flex gap-2">
+          {[
+            { label: "تصنيف", value: categories.length, Icon: Layers },
+            { label: "صنف", value: items.length, Icon: UtensilsCrossed },
+            { label: "مكون", value: ingredients.length, Icon: Salad },
+          ].map(({ label, value, Icon }) => (
+            <div key={label} className="flex items-center gap-2.5 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-stone-100">
+              <Icon size={18} className="text-amber-600" />
+              <div className="leading-tight">
+                <dd className="font-extrabold text-stone-900">{value}</dd>
+                <dt className="text-xs text-stone-500">{label}</dt>
+              </div>
+            </div>
+          ))}
+        </dl>
+      </header>
       <ErrorAlert message={error} />
 
       <section className="grid gap-4 md:grid-cols-2">
-        <form onSubmit={addCategory} className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="mb-3 font-bold">تصنيف جديد</h2>
+        <form onSubmit={addCategory} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+          <h2 className="mb-3 flex items-center gap-2 font-bold text-stone-900"><Layers size={18} className="text-amber-600" /> تصنيف جديد</h2>
           <div className="flex gap-2">
             <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="مثال: برجر" className={inputClass} />
-            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950"><Plus size={18} /></button>
+            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95" aria-label="إضافة"><Plus size={18} /></button>
           </div>
           {categories.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -110,11 +131,11 @@ export default function MenuPage() {
             </ul>
           ) : <p className="mt-3 text-sm text-stone-500">مفيش تصنيفات لسه</p>}
         </form>
-        <form onSubmit={addIngredient} className="rounded-2xl bg-white p-5 shadow-sm">
-          <h2 className="mb-3 font-bold">مكون جديد</h2>
+        <form onSubmit={addIngredient} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+          <h2 className="mb-3 flex items-center gap-2 font-bold text-stone-900"><Salad size={18} className="text-amber-600" /> مكون جديد</h2>
           <div className="flex gap-2">
             <input required value={ingName} onChange={(e) => setIngName(e.target.value)} placeholder="مثال: جبنة إضافية" className={inputClass} />
-            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950"><Plus size={18} /></button>
+            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95" aria-label="إضافة"><Plus size={18} /></button>
           </div>
           {ingredients.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
@@ -126,61 +147,83 @@ export default function MenuPage() {
         </form>
       </section>
 
-      <form onSubmit={addItem} className="grid gap-3 rounded-2xl bg-white p-5 shadow-sm sm:grid-cols-2">
-        <h2 className="font-bold sm:col-span-2">صنف جديد</h2>
-        <input required placeholder="اسم الصنف" value={itemForm.name}
-          onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} className={inputClass} />
-        <select value={itemForm.categoryId}
-          onChange={(e) => setItemForm({ ...itemForm, categoryId: Number(e.target.value) })} className={inputClass}>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-        </select>
-        <input required type="number" min="0" step="0.01" placeholder="السعر بالجنيه" dir="ltr"
-          value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
-          className={`${inputClass} text-left`} />
-        <input placeholder="وصف اختياري" value={itemForm.description}
-          onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })} className={inputClass} />
-        <button className="rounded-xl bg-stone-950 py-2.5 font-bold text-white sm:col-span-2">إضافة الصنف</button>
+      <form onSubmit={addItem} className="grid gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 sm:grid-cols-2">
+        <h2 className="flex items-center gap-2 font-bold text-stone-900 sm:col-span-2"><UtensilsCrossed size={18} className="text-amber-600" /> صنف جديد</h2>
+        <div>
+          <label htmlFor="item-name" className={labelClass}>اسم الصنف</label>
+          <input id="item-name" required placeholder="مثال: برجر كلاسيك" value={itemForm.name}
+            onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} className={inputClass} />
+        </div>
+        <div>
+          <label htmlFor="item-category" className={labelClass}>التصنيف</label>
+          <select id="item-category" value={itemForm.categoryId}
+            onChange={(e) => setItemForm({ ...itemForm, categoryId: Number(e.target.value) })} className={inputClass}>
+            {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="item-price" className={labelClass}>السعر بالجنيه</label>
+          <input id="item-price" required type="number" min="0" step="0.01" placeholder="100" dir="ltr"
+            value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
+            className={`${inputClass} text-left`} />
+        </div>
+        <div>
+          <label htmlFor="item-desc" className={labelClass}>الوصف <span className="font-normal text-stone-400">(اختياري)</span></label>
+          <input id="item-desc" placeholder="وصف قصير يظهر للعميل" value={itemForm.description}
+            onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })} className={inputClass} />
+        </div>
+        <button className="rounded-xl bg-stone-950 py-3 font-bold text-white transition hover:bg-stone-800 active:scale-[0.99] sm:col-span-2">إضافة الصنف</button>
       </form>
 
       <section className="space-y-6">
         {categories.map((cat) => (
           <div key={cat.id}>
-            <h2 className="mb-3 text-lg font-bold text-stone-900">{cat.name}</h2>
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-stone-900">
+              {cat.name}
+              <span className="rounded-full bg-stone-200/70 px-2 py-0.5 text-xs font-bold text-stone-600">
+                {items.filter((i) => i.categoryId === cat.id).length}
+              </span>
+            </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {items.filter((i) => i.categoryId === cat.id).map((item) => (
-                <article key={item.id} className="rounded-2xl bg-white p-4 shadow-sm">
+                <article key={item.id}
+                  className={`group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:shadow-md ${item.isAvailable ? "" : "opacity-60"}`}>
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <h3 className="font-bold text-stone-900">{item.name}</h3>
+                      <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
                       {item.description && <p className="text-sm text-stone-500">{item.description}</p>}
                     </div>
-                    <span className="shrink-0 font-bold text-amber-600">{egp(item.priceCents)}</span>
+                    <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 font-extrabold text-amber-800">{egp(item.priceCents)}</span>
                   </div>
                   {item.ingredients.length > 0 && (
-                    <p className="mt-2 text-xs leading-5 text-stone-500">
-                      {item.ingredients.map((l) => l.isDefault
-                        ? l.ingredient.name
-                        : `+ ${l.ingredient.name} (${egp(l.extraPriceCents)})`).join(" · ")}
-                    </p>
+                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                      {item.ingredients.map((l) => (
+                        <li key={l.ingredientId}
+                          className={`rounded-full px-2.5 py-1 text-xs font-medium ${l.isDefault ? "bg-stone-100 text-stone-600" : "bg-green-50 text-green-700"}`}>
+                          {l.isDefault ? l.ingredient.name : `+ ${l.ingredient.name} · ${egp(l.extraPriceCents)}`}
+                        </li>
+                      ))}
+                    </ul>
                   )}
-                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                  <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
                     <button onClick={() => toggleAvailable(item)}
-                      className={`rounded-full px-3 py-1.5 text-xs font-bold ${item.isAvailable ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}>
+                      className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 ${item.isAvailable ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}>
+                      <span className={`h-2 w-2 rounded-full ${item.isAvailable ? "bg-green-500" : "bg-red-500"}`} />
                       {item.isAvailable ? "متاح" : "غير متاح"}
                     </button>
                     <button onClick={() => openIngredients(item)}
-                      className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 hover:bg-stone-200">
+                      className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                       المكونات
                     </button>
                     <button onClick={() => archiveItem(item)} title="أرشفة"
-                      className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700">
+                      className="ms-auto rounded-full p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600" aria-label="أرشفة الصنف">
                       <Archive size={16} />
                     </button>
                   </div>
                 </article>
               ))}
               {items.filter((i) => i.categoryId === cat.id).length === 0 && (
-                <p className="text-sm text-stone-400">مفيش أصناف في التصنيف ده لسه.</p>
+                <p className="rounded-3xl border-2 border-dashed border-stone-200 p-6 text-center text-sm text-stone-400 sm:col-span-2 lg:col-span-3">مفيش أصناف في التصنيف ده لسه، ضيف أول صنف من فوق.</p>
               )}
             </div>
           </div>
