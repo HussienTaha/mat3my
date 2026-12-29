@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, History, Search, TriangleAlert } from "lucide-react";
 import { api, apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { egp, type Ingredient } from "../../types/menu";
@@ -13,6 +13,9 @@ export default function InventoryPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [amounts, setAmounts] = useState<Record<number, string>>({});
+  const [search, setSearch] = useState("");
+  const [lowOnly, setLowOnly] = useState(false);
+  const [movements, setMovements] = useState<{ id: number; ingredientId: number; deltaQty: number; reason: string; orderId: number | null; createdAt: string }[]>([]);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
   const toast = useCallback((kind: ToastData["kind"], message: string) => {
@@ -21,12 +24,16 @@ export default function InventoryPage() {
 
   const load = useCallback(async () => {
     try {
-      const res = await api.get("/inventory", { params: { page } });
+      const [res, moves] = await Promise.all([
+        api.get("/inventory", { params: { page, search: search || undefined } }),
+        api.get("/inventory/movements", { params: { page: 1, limit: 10 } }),
+      ]);
       setIngredients(res.data.data);
       setTotalPages(res.data.pagination.totalPages);
+      setMovements(moves.data.data);
     } catch (err) { toast("error", apiErrorMessage(err)); }
     finally { setLoading(false); }
-  }, [page, toast]);
+  }, [page, search, toast]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -50,6 +57,8 @@ export default function InventoryPage() {
 
   if (loading) return <PageSpinner />;
   const low = ingredients.filter((i) => (i.stockQty ?? 0) <= (i.minQty ?? 0) && (i.minQty ?? 0) > 0);
+  const visible = lowOnly ? ingredients.filter((i) => (i.stockQty ?? 0) <= Math.max(i.minQty ?? 0, 0)) : ingredients;
+  const stockValue = ingredients.reduce((sum, i) => sum + (i.stockQty ?? 0) * (i.costCents ?? 0), 0);
 
   return (
     <div className="space-y-8">
@@ -61,6 +70,29 @@ export default function InventoryPage() {
         <p className="mt-1 text-stone-500">كميات المكونات، الاستلام، الهالك، وتنبيه قرب النفاد.</p>
       </header>
 
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+          <p className="text-sm font-bold text-stone-500">مكونات في الصفحة</p>
+          <p className="mt-1 text-xl font-extrabold text-stone-900">{ingredients.length}</p>
+        </div>
+        <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+          <p className="text-sm font-bold text-stone-500">قرب يخلص</p>
+          <p className="mt-1 text-xl font-extrabold text-red-600">{low.length}</p>
+        </div>
+        <div className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
+          <p className="text-sm font-bold text-stone-500">قيمة مخزون الصفحة</p>
+          <p className="mt-1 text-xl font-extrabold text-stone-900">{egp(stockValue)}</p>
+        </div>
+        <label className="flex items-center gap-2 rounded-3xl bg-white px-4 shadow-sm ring-1 ring-stone-100">
+          <Search size={18} className="shrink-0 text-amber-600" />
+          <input value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            placeholder="دور على مكون" className="w-full bg-transparent py-4 font-bold text-stone-900 outline-none" />
+        </label>
+      </section>
+      <button onClick={() => setLowOnly(!lowOnly)}
+        className={`rounded-full px-4 py-2 text-sm font-bold transition ${lowOnly ? "bg-red-600 text-white" : "bg-white text-stone-700 shadow-sm ring-1 ring-stone-100"}`}>
+        اللي قرب يخلص بس
+      </button>
       {low.length > 0 && (
         <p className="flex items-center gap-2 rounded-2xl bg-red-50 px-4 py-3 font-bold text-red-700">
           <TriangleAlert size={18} /> قرب يخلص: {low.map((i) => i.name).join("، ")}
@@ -71,7 +103,7 @@ export default function InventoryPage() {
         <EmptyState message="مفيش مكونات لسه، ضيفها من صفحة المنيو." />
       ) : (
         <section className="grid gap-4 md:grid-cols-2">
-          {ingredients.map((ingredient) => {
+          {visible.map((ingredient) => {
             const isLow = (ingredient.minQty ?? 0) > 0 && (ingredient.stockQty ?? 0) <= (ingredient.minQty ?? 0);
             return (
               <article key={ingredient.id} className={`rounded-3xl bg-white p-5 shadow-sm ring-2 ${isLow ? "ring-red-300" : "ring-stone-100"}`}>
@@ -116,6 +148,27 @@ export default function InventoryPage() {
               </article>
             );
           })}
+        </section>
+      )}
+
+      {movements.length > 0 && (
+        <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+          <h2 className="flex items-center gap-2 font-extrabold text-stone-900"><History size={18} className="text-amber-600" /> آخر حركات المخزون</h2>
+          <ul className="mt-3 space-y-2 text-sm">
+            {movements.map((m) => (
+              <li key={m.id} className="flex items-center justify-between gap-2 rounded-2xl bg-stone-50 px-3 py-2">
+                <span className="font-bold text-stone-800">
+                  {ingredients.find((i) => i.id === m.ingredientId)?.name ?? `مكون ${m.ingredientId}`}
+                  <span className="ms-2 font-normal text-stone-500">
+                    {m.reason === "ORDER" ? `أوردر #${m.orderId}` : m.reason === "RECEIVE" ? "استلام" : m.reason === "WASTE" ? "هالك" : m.reason === "CANCEL_RESTORE" ? "رجوع إلغاء" : "تعديل"}
+                  </span>
+                </span>
+                <span className={`font-extrabold ${m.deltaQty > 0 ? "text-green-700" : "text-red-600"}`} dir="ltr">
+                  {m.deltaQty > 0 ? `+${m.deltaQty}` : m.deltaQty}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

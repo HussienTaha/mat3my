@@ -18,7 +18,8 @@ function paging(req: AuthRequest) {
 
 export async function listInventory(req: AuthRequest, res: Response) {
   const { page, limit } = paging(req);
-  const result = await inventoryRepository.list(page, limit);
+  const search = typeof req.query.search === "string" ? req.query.search : undefined;
+  const result = await inventoryRepository.list(page, limit, search, req.query.low === "true");
   res.json({
     success: true, data: result.ingredients,
     pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages },

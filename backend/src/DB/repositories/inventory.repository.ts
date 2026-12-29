@@ -1,8 +1,10 @@
 import { prisma } from "../prisma.js";
 
 export const inventoryRepository = {
-  async list(page: number, limit: number) {
-    const where = { isArchived: false };
+  async list(page: number, limit: number, search?: string, lowOnly = false) {
+    const where: Record<string, unknown> = { isArchived: false };
+    if (search) where.name = { contains: search, mode: "insensitive" };
+    if (lowOnly) where.stockQty = { lte: 0 };
     const [ingredients, total] = await prisma.$transaction([
       prisma.ingredient.findMany({
         where, orderBy: { name: "asc" },
