@@ -1,8 +1,11 @@
 export interface Category { id: number; name: string; sortOrder: number; isArchived: boolean }
-export interface Ingredient { id: number; name: string; isArchived: boolean }
+export interface Ingredient {
+  id: number; name: string; isArchived: boolean;
+  unit?: string; stockQty?: number; minQty?: number; costCents?: number;
+}
 export interface ItemIngredient {
   id: number; ingredientId: number; isDefault: boolean;
-  isRemovable: boolean; extraPriceCents: number;
+  isRemovable: boolean; extraPriceCents: number; recipeQty?: number;
   ingredient: { id: number; name: string };
 }
 export interface MenuItem {

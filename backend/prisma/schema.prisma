@@ -99,6 +99,10 @@ model MenuItem {
 model Ingredient {
   id         Int                  @id @default(autoincrement())
   name       String               @unique
+  unit       String               @default("piece")
+  stockQty   Int                  @default(0) @map("stock_qty")
+  minQty     Int                  @default(0) @map("min_qty")
+  costCents  Int                  @default(0) @map("cost_cents")
   isArchived Boolean              @default(false) @map("is_archived")
   createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt  DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -117,6 +121,7 @@ model MenuItemIngredient {
   isDefault       Boolean    @default(true) @map("is_default")
   isRemovable     Boolean    @default(true) @map("is_removable")
   extraPriceCents Int        @default(0) @map("extra_price_cents")
+  recipeQty       Int        @default(1) @map("recipe_qty")
   menuItem        MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
   ingredient      Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
 
@@ -275,4 +280,18 @@ model Payment {
   @@index([invoiceId])
   @@index([shiftId])
   @@map("payments")
+}
+
+
+model StockMovement {
+  id           Int      @id @default(autoincrement())
+  ingredientId Int      @map("ingredient_id")
+  deltaQty     Int      @map("delta_qty")
+  reason       String
+  orderId      Int?     @map("order_id")
+  note         String?
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([ingredientId, createdAt])
+  @@map("stock_movements")
 }

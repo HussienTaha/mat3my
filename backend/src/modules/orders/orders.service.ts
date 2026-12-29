@@ -52,6 +52,7 @@ export const ordersService = {
     if (recent >= 5) throw new AppError(429, "Too many orders, wait a minute");
 
     const built = [];
+    const deductions = new Map<number, number>();
     let totalCents = 0;
     for (const line of dto.items) {
       const item = await menuRepository.findItem(line.menuItemId);
@@ -70,17 +71,33 @@ export const ordersService = {
         modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents: link.extraPriceCents });
         linePrice += link.extraPriceCents;
       }
+      for (const link of item.ingredients) {
+        const removed = line.removedIngredientIds.includes(link.ingredientId);
+        const extra = line.extraIngredientIds.includes(link.ingredientId);
+        if ((link.isDefault && !removed) || extra) {
+          deductions.set(link.ingredientId, (deductions.get(link.ingredientId) ?? 0) + link.recipeQty * line.quantity);
+        }
+      }
       totalCents += linePrice * line.quantity;
       built.push({
         menuItemId: item.id, nameSnapshot: item.name, priceCents: linePrice,
         quantity: line.quantity, note: line.note, modifiers,
       });
     }
-    const order = await orderRepository.create({
+    let order;
+    try {
+      order = await orderRepository.create({
       type: "DINE_IN", tableId: table.id, sessionId: session.id,
       totalCents, note: dto.note, items: built,
       trackingToken: randomBytes(24).toString("hex"),
-    });
+        deductions: [...deductions].map(([ingredientId, qty]) => ({ ingredientId, qty })),
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message.startsWith("OUT_OF_STOCK:")) {
+        throw new AppError(409, `Out of stock: ${err.message.slice("OUT_OF_STOCK:".length)}`);
+      }
+      throw err;
+    }
     emitOrderCreated(order);
     return order;
   },
@@ -92,7 +109,9 @@ export const ordersService = {
       throw new AppError(400, `Cannot move order from ${order.status} to ${status}`);
     }
     if (status === "CANCELLED" && !cancelReason) throw new AppError(400, "Cancel reason is required");
-    const updated = await orderRepository.updateStatus(id, status, cancelReason);
+    const updated = status === "CANCELLED" && order.status === "NEW"
+      ? await orderRepository.cancelWithRestore(id, cancelReason)
+      : await orderRepository.updateStatus(id, status, cancelReason);
     emitOrderUpdated(updated);
     return updated;
   },

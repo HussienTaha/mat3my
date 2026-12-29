@@ -27,7 +27,7 @@ export default function MenuPage() {
   const [editing, setEditing] = useState<MenuItem | null>(null);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
   const [editForm, setEditForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
-  const [links, setLinks] = useState<Record<number, { isDefault: boolean; extraPrice: string }>>({});
+  const [links, setLinks] = useState<Record<number, { isDefault: boolean; extraPrice: string; recipeQty: string }>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -117,9 +117,9 @@ export default function MenuPage() {
   }
   function openIngredients(item: MenuItem) {
     setEditing(item);
-    const initial: Record<number, { isDefault: boolean; extraPrice: string }> = {};
+    const initial: Record<number, { isDefault: boolean; extraPrice: string; recipeQty: string }> = {};
     for (const link of item.ingredients) {
-      initial[link.ingredientId] = { isDefault: link.isDefault, extraPrice: String(link.extraPriceCents / 100) };
+      initial[link.ingredientId] = { isDefault: link.isDefault, extraPrice: String(link.extraPriceCents / 100), recipeQty: String(link.recipeQty ?? 1) };
     }
     setLinks(initial);
   }
@@ -130,6 +130,7 @@ export default function MenuPage() {
         Object.entries(links).map(([ingredientId, v]) => ({
           ingredientId: Number(ingredientId), isDefault: v.isDefault, isRemovable: true,
           extraPriceCents: v.isDefault ? 0 : Math.round(parseFloat(v.extraPrice || "0") * 100),
+          recipeQty: Math.max(0, Math.round(Number(v.recipeQty) || 0)),
         })));
       setEditing(null);
       toast("success", "المكونات اتحفظت");
@@ -407,7 +408,7 @@ export default function MenuPage() {
                       <input type="checkbox" checked={!!link}
                         onChange={(e) => setLinks((prev) => {
                           const next = { ...prev };
-                          if (e.target.checked) next[g.id] = { isDefault: true, extraPrice: "0" };
+                          if (e.target.checked) next[g.id] = { isDefault: true, extraPrice: "0", recipeQty: "1" };
                           else delete next[g.id];
                           return next;
                         })} />
@@ -422,6 +423,9 @@ export default function MenuPage() {
                           <option value="extra">إضافة مدفوعة</option>
                         </select>
                         {!link.isDefault && (
+                          <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الوصفة"
+                            onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
+                            className="w-20 rounded-lg border border-stone-200 px-2 py-1 text-left text-sm" />
                           <input type="number" min="0" step="0.01" dir="ltr" value={link.extraPrice}
                             onChange={(e) => setLinks({ ...links, [g.id]: { ...link, extraPrice: e.target.value } })}
                             className="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-left text-sm" aria-label="سعر الإضافة" />

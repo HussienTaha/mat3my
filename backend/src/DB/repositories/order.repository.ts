@@ -39,24 +39,59 @@ export const orderRepository = {
     totalCents: number;
     note?: string;
     trackingToken?: string;
+    deductions?: { ingredientId: number; qty: number }[];
     items: {
       menuItemId: number; nameSnapshot: string; priceCents: number; quantity: number; note?: string;
       modifiers: { ingredientId: number; nameSnapshot: string; kind: string; priceCents: number }[];
     }[];
   }) {
-    return prisma.order.create({
-      data: {
-        type: data.type, tableId: data.tableId, sessionId: data.sessionId,
-        totalCents: data.totalCents, note: data.note, trackingToken: data.trackingToken,
-        items: {
-          create: data.items.map((item) => ({
-            menuItemId: item.menuItemId, nameSnapshot: item.nameSnapshot,
-            priceCents: item.priceCents, quantity: item.quantity, note: item.note,
-            modifiers: { create: item.modifiers },
-          })),
+    return prisma.$transaction(async (tx) => {
+      for (const d of data.deductions ?? []) {
+        const updated = await tx.ingredient.updateMany({
+          where: { id: d.ingredientId, stockQty: { gte: d.qty } },
+          data: { stockQty: { decrement: d.qty } },
+        });
+        if (updated.count === 0) {
+          const ingredient = await tx.ingredient.findUnique({ where: { id: d.ingredientId } });
+          throw new Error(`OUT_OF_STOCK:${ingredient?.name ?? d.ingredientId}`);
+        }
+      }
+      const order = await tx.order.create({
+        data: {
+          type: data.type, tableId: data.tableId, sessionId: data.sessionId,
+          totalCents: data.totalCents, note: data.note, trackingToken: data.trackingToken,
+          items: {
+            create: data.items.map((item) => ({
+              menuItemId: item.menuItemId, nameSnapshot: item.nameSnapshot,
+              priceCents: item.priceCents, quantity: item.quantity, note: item.note,
+              modifiers: { create: item.modifiers },
+            })),
+          },
         },
-      },
-      include: orderInclude,
+        include: orderInclude,
+      });
+      for (const d of data.deductions ?? []) {
+        await tx.stockMovement.create({
+          data: { ingredientId: d.ingredientId, deltaQty: -d.qty, reason: "ORDER", orderId: order.id },
+        });
+      }
+      return order;
+    });
+  },
+  async cancelWithRestore(id: number, cancelReason?: string) {
+    return prisma.$transaction(async (tx) => {
+      const movements = await tx.stockMovement.findMany({ where: { orderId: id, reason: "ORDER" } });
+      for (const m of movements) {
+        await tx.ingredient.update({
+          where: { id: m.ingredientId }, data: { stockQty: { increment: -m.deltaQty } },
+        });
+        await tx.stockMovement.create({
+          data: { ingredientId: m.ingredientId, deltaQty: -m.deltaQty, reason: "CANCEL_RESTORE", orderId: id },
+        });
+      }
+      return tx.order.update({
+        where: { id }, data: { status: "CANCELLED", cancelReason }, include: orderInclude,
+      });
     });
   },
   updateStatus(id: number, status: string, cancelReason?: string) {

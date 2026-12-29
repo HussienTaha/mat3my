@@ -2,7 +2,7 @@ import { api } from "../api/client";
 import type { Category, Ingredient, MenuItem } from "../types/menu";
 
 export interface ItemIngredientInput {
-  ingredientId: number; isDefault: boolean; isRemovable: boolean; extraPriceCents: number;
+  ingredientId: number; isDefault: boolean; isRemovable: boolean; extraPriceCents: number; recipeQty?: number;
 }
 
 export const menuService = {

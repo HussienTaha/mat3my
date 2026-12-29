@@ -44,6 +44,7 @@ export const setItemIngredientsSchema = z.object({
     isDefault: z.boolean(),
     isRemovable: z.boolean().default(true),
     extraPriceCents: z.number().int().min(0).default(0),
+    recipeQty: z.number().int().min(0).default(1),
   })).max(50),
 });
 export type SetItemIngredientsDto = z.infer<typeof setItemIngredientsSchema>;
