@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { Archive, ArchiveRestore, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
-import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
+import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
 import { egp, type Category, type Ingredient, type MenuItem } from "../../types/menu";
 
@@ -13,7 +13,11 @@ export default function MenuPage() {
   const [items, setItems] = useState<MenuItem[]>([]);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const [toasts, setToasts] = useState<ToastData[]>([]);
+  const toast = useCallback((kind: ToastData["kind"], message: string) => {
+    setToasts((prev) => [...prev.slice(-2), { id: Date.now() + Math.random(), kind, message }]);
+  }, []);
+  const setError = useCallback((message: string) => { if (message) toast("error", message); }, [toast]);
   const [catName, setCatName] = useState("");
   const [ingName, setIngName] = useState("");
   const [itemForm, setItemForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
@@ -42,12 +46,12 @@ export default function MenuPage() {
 
   async function addCategory(e: FormEvent) {
     e.preventDefault();
-    try { await menuService.createCategory(catName); setCatName(""); await load(); }
+    try { await menuService.createCategory(catName); setCatName(""); toast("success", "التصنيف اتضاف"); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function addIngredient(e: FormEvent) {
     e.preventDefault();
-    try { await menuService.createIngredient(ingName); setIngName(""); await load(); }
+    try { await menuService.createIngredient(ingName); setIngName(""); toast("success", "المكون اتضاف"); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function addItem(e: FormEvent) {
@@ -59,6 +63,7 @@ export default function MenuPage() {
         priceCents: Math.round(parseFloat(itemForm.price) * 100),
       });
       setItemForm({ ...itemForm, name: "", price: "", description: "" });
+      toast("success", "الصنف اتضاف للمنيو");
       await load();
     } catch (err) { setError(apiErrorMessage(err)); }
   }
@@ -93,6 +98,7 @@ export default function MenuPage() {
         priceCents: Math.round(parseFloat(editForm.price) * 100),
       });
       setEditingItem(null);
+      toast("success", "التعديل اتحفظ");
       await load();
     } catch (err) { setError(apiErrorMessage(err)); }
   }
@@ -121,6 +127,7 @@ export default function MenuPage() {
           extraPriceCents: v.isDefault ? 0 : Math.round(parseFloat(v.extraPrice || "0") * 100),
         })));
       setEditing(null);
+      toast("success", "المكونات اتحفظت");
       await load();
     } catch (err) { setError(apiErrorMessage(err)); }
   }
@@ -129,6 +136,7 @@ export default function MenuPage() {
 
   return (
     <div className="space-y-8">
+      <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">المنيو</h1>
@@ -150,7 +158,6 @@ export default function MenuPage() {
           ))}
         </dl>
       </header>
-      <ErrorAlert message={error} />
 
       <section className="grid gap-4 md:grid-cols-2">
         <form onSubmit={addCategory} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
