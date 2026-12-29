@@ -24,6 +24,15 @@ export const menuService = {
   async archiveItem(id: number): Promise<MenuItem> {
     return (await api.patch(`/menu/items/${id}`, { isArchived: true })).data.data;
   },
+  async updateItem(id: number, input: { categoryId?: number; name?: string; description?: string; priceCents?: number }): Promise<MenuItem> {
+    return (await api.patch(`/menu/items/${id}`, input)).data.data;
+  },
+  async archiveCategory(id: number): Promise<Category> {
+    return (await api.patch(`/menu/categories/${id}`, { isArchived: true })).data.data;
+  },
+  async archiveIngredient(id: number): Promise<Ingredient> {
+    return (await api.patch(`/menu/ingredients/${id}`, { isArchived: true })).data.data;
+  },
   async restoreItem(id: number): Promise<MenuItem> {
     return (await api.patch(`/menu/items/${id}`, { isArchived: false })).data.data;
   },

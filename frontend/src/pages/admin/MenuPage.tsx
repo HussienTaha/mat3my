@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, Layers, Plus, Salad, UtensilsCrossed } from "lucide-react";
+import { Archive, ArchiveRestore, Layers, Pencil, Plus, Salad, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
@@ -18,6 +18,8 @@ export default function MenuPage() {
   const [ingName, setIngName] = useState("");
   const [itemForm, setItemForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
   const [editing, setEditing] = useState<MenuItem | null>(null);
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [editForm, setEditForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
   const [links, setLinks] = useState<Record<number, { isDefault: boolean; extraPrice: string }>>({});
 
   const load = useCallback(async () => {
@@ -70,6 +72,31 @@ export default function MenuPage() {
   }
   async function restoreItem(item: MenuItem) {
     try { await menuService.restoreItem(item.id); await load(); }
+    catch (err) { setError(apiErrorMessage(err)); }
+  }
+  function openEdit(item: MenuItem) {
+    setEditingItem(item);
+    setEditForm({ categoryId: item.categoryId, name: item.name, price: String(item.priceCents / 100), description: item.description ?? "" });
+  }
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editingItem) return;
+    try {
+      await menuService.updateItem(editingItem.id, {
+        categoryId: editForm.categoryId, name: editForm.name,
+        description: editForm.description || undefined,
+        priceCents: Math.round(parseFloat(editForm.price) * 100),
+      });
+      setEditingItem(null);
+      await load();
+    } catch (err) { setError(apiErrorMessage(err)); }
+  }
+  async function archiveCategory(id: number) {
+    try { await menuService.archiveCategory(id); await load(); }
+    catch (err) { setError(apiErrorMessage(err)); }
+  }
+  async function archiveIngredient(id: number) {
+    try { await menuService.archiveIngredient(id); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   function openIngredients(item: MenuItem) {
@@ -130,7 +157,11 @@ export default function MenuPage() {
           {categories.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
               {categories.map((c) => (
-                <li key={c.id} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900">{c.name}</li>
+                <li key={c.id} className="flex items-center gap-1.5 rounded-full bg-amber-100 py-1 pe-2 ps-3 text-sm font-medium text-amber-900">
+                  {c.name}
+                  <button type="button" onClick={() => archiveCategory(c.id)} aria-label={`أرشفة تصنيف ${c.name}`}
+                    className="rounded-full p-0.5 text-amber-700 transition hover:bg-amber-200"><X size={13} /></button>
+                </li>
               ))}
             </ul>
           ) : <p className="mt-3 text-sm text-stone-500">مفيش تصنيفات لسه</p>}
@@ -144,7 +175,11 @@ export default function MenuPage() {
           {ingredients.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
               {ingredients.map((g) => (
-                <li key={g.id} className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700">{g.name}</li>
+                <li key={g.id} className="flex items-center gap-1.5 rounded-full bg-stone-100 py-1 pe-2 ps-3 text-sm font-medium text-stone-700">
+                  {g.name}
+                  <button type="button" onClick={() => archiveIngredient(g.id)} aria-label={`أرشفة مكون ${g.name}`}
+                    className="rounded-full p-0.5 text-stone-500 transition hover:bg-stone-200"><X size={13} /></button>
+                </li>
               ))}
             </ul>
           ) : <p className="mt-3 text-sm text-stone-500">مفيش مكونات لسه</p>}
@@ -215,6 +250,10 @@ export default function MenuPage() {
                       <span className={`h-2 w-2 rounded-full ${item.isAvailable ? "bg-green-500" : "bg-red-500"}`} />
                       {item.isAvailable ? "متاح" : "غير متاح"}
                     </button>
+                    <button onClick={() => openEdit(item)}
+                      className="flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
+                      <Pencil size={13} /> تعديل
+                    </button>
                     <button onClick={() => openIngredients(item)}
                       className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                       المكونات
@@ -258,6 +297,42 @@ export default function MenuPage() {
             ))}
           </ul>
         </section>
+      )}
+
+      {editingItem && (
+        <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
+          <form onSubmit={saveEdit} className="w-full max-w-lg rounded-3xl bg-white p-6">
+            <h2 className="mb-4 text-lg font-extrabold text-stone-900">تعديل {editingItem.name}</h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div>
+                <label htmlFor="edit-name" className={labelClass}>اسم الصنف</label>
+                <input id="edit-name" required value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="edit-category" className={labelClass}>التصنيف</label>
+                <select id="edit-category" value={editForm.categoryId}
+                  onChange={(e) => setEditForm({ ...editForm, categoryId: Number(e.target.value) })} className={inputClass}>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+              <div>
+                <label htmlFor="edit-price" className={labelClass}>السعر بالجنيه</label>
+                <input id="edit-price" required type="number" min="0" step="0.01" dir="ltr" value={editForm.price}
+                  onChange={(e) => setEditForm({ ...editForm, price: e.target.value })} className={`${inputClass} text-left`} />
+              </div>
+              <div>
+                <label htmlFor="edit-desc" className={labelClass}>الوصف</label>
+                <input id="edit-desc" value={editForm.description}
+                  onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className={inputClass} />
+              </div>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <button className="flex-1 rounded-xl bg-amber-500 py-2.5 font-bold text-stone-950 transition hover:bg-amber-400">حفظ التعديل</button>
+              <button type="button" onClick={() => setEditingItem(null)} className="flex-1 rounded-xl bg-stone-100 py-2.5 font-bold text-stone-700">إلغاء</button>
+            </div>
+          </form>
+        </div>
       )}
 
       {editing && (
