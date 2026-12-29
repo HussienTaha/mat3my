@@ -1,12 +1,8 @@
-import { Router, type Response } from "express";
-import { authenticate, authorize } from "../../middleware/auth.js";
+import type { Response } from "express";
 import { AppError } from "../../utils/AppError.js";
 import type { AuthRequest } from "../../utils/request.types.js";
 import { usersService } from "./users.service.js";
 import { createUserSchema, resetPasswordSchema, resetPinSchema, updateUserSchema } from "./users.validation.js";
-
-export const usersRouter = Router();
-usersRouter.use(authenticate, authorize("ADMIN", "MANAGER"));
 
 function idParam(req: AuthRequest): number {
   const id = Number(req.params.id);
@@ -14,38 +10,30 @@ function idParam(req: AuthRequest): number {
   return id;
 }
 
-usersRouter.get("/", async (_req: AuthRequest, res: Response, next) => {
-  try { res.json({ success: true, data: await usersService.list() }); } catch (err) { next(err); }
-});
+export async function listUsers(_req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await usersService.list() });
+}
 
-usersRouter.post("/", async (req: AuthRequest, res: Response, next) => {
-  try {
-    const user = await usersService.create(req.user!, createUserSchema.parse(req.body));
-    res.status(201).json({ success: true, data: user });
-  } catch (err) { next(err); }
-});
+export async function createUser(req: AuthRequest, res: Response) {
+  const user = await usersService.create(req.user!, createUserSchema.parse(req.body));
+  res.status(201).json({ success: true, data: user });
+}
 
-usersRouter.patch("/:id", async (req: AuthRequest, res: Response, next) => {
-  try {
-    const user = await usersService.update(req.user!, idParam(req), updateUserSchema.parse(req.body));
-    res.json({ success: true, data: user });
-  } catch (err) { next(err); }
-});
+export async function updateUser(req: AuthRequest, res: Response) {
+  const user = await usersService.update(req.user!, idParam(req), updateUserSchema.parse(req.body));
+  res.json({ success: true, data: user });
+}
 
-usersRouter.post("/:id/reset-password", async (req: AuthRequest, res: Response, next) => {
-  try {
-    await usersService.resetPassword(req.user!, idParam(req), resetPasswordSchema.parse(req.body).password);
-    res.json({ success: true, message: "Password reset" });
-  } catch (err) { next(err); }
-});
+export async function resetPassword(req: AuthRequest, res: Response) {
+  await usersService.resetPassword(req.user!, idParam(req), resetPasswordSchema.parse(req.body).password);
+  res.json({ success: true, message: "Password reset" });
+}
 
-usersRouter.post("/:id/reset-pin", async (req: AuthRequest, res: Response, next) => {
-  try {
-    await usersService.resetPin(req.user!, idParam(req), resetPinSchema.parse(req.body).pin);
-    res.json({ success: true, message: "PIN reset" });
-  } catch (err) { next(err); }
-});
+export async function resetPin(req: AuthRequest, res: Response) {
+  await usersService.resetPin(req.user!, idParam(req), resetPinSchema.parse(req.body).pin);
+  res.json({ success: true, message: "PIN reset" });
+}
 
-usersRouter.get("/audit-logs", authorize("ADMIN"), async (_req: AuthRequest, res: Response, next) => {
-  try { res.json({ success: true, data: await usersService.auditLogs() }); } catch (err) { next(err); }
-});
+export async function listAuditLogs(_req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await usersService.auditLogs() });
+}

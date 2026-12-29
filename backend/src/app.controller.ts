@@ -4,11 +4,11 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
-import { healthRouter } from "./modules/health/health.controller.js";
-import { authRouter } from "./modules/auth/auth.controller.js";
-import { usersRouter } from "./modules/users/users.controller.js";
-import { menuRouter } from "./modules/menu/menu.controller.js";
-import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.controller.js";
+import { healthRouter } from "./modules/health/health.router.js";
+import { authRouter } from "./modules/auth/auth.router.js";
+import { usersRouter } from "./modules/users/users.router.js";
+import { menuRouter } from "./modules/menu/menu.router.js";
+import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.router.js";
 
 export function createApp(): Express {
   const app = express();
