@@ -73,7 +73,8 @@ export default function TablesPage() {
   }
   async function showQr(table: RestaurantTable) {
     setQrTable(table);
-    const url = `${window.location.origin}/t/${table.qrToken}`;
+    const origin = import.meta.env.VITE_PUBLIC_ORIGIN ?? window.location.origin;
+    const url = `${origin}/t/${table.qrToken}`;
     setQrImage(await QRCode.toDataURL(url, { width: 320, margin: 2 }));
   }
 
