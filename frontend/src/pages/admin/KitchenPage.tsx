@@ -48,7 +48,7 @@ export default function KitchenPage() {
 
   useEffect(() => {
     load();
-    const clock = setInterval(() => setNow(Date.now()), 30000);
+    const clock = setInterval(() => setNow(Date.now()), 1000);
     const socket = staffSocket();
     const onCreated = (order: Order) => { beep(); toast("success", `أوردر جديد #${order.id}`); load(); };
     const onUpdated = () => load();
@@ -97,7 +97,7 @@ export default function KitchenPage() {
                     {order.tableId && <span className="ms-2 text-sm font-bold text-stone-500">ترابيزة {order.tableId}</span>}
                   </h2>
                   <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${wait >= 20 ? "bg-red-100 text-red-700" : wait >= 10 ? "bg-amber-100 text-amber-800" : "bg-stone-100 text-stone-600"}`}>
-                    <Clock size={13} /> {wait} دقيقة
+                    <Clock size={13} /> <span dir="ltr">{waitClock(order.createdAt, now)}</span>
                   </span>
                 </div>
                 <span className={`mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold ${order.status === "NEW" ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-800"}`}>
