@@ -5,6 +5,8 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { healthRouter } from "./modules/health/health.controller.js";
+import { authRouter } from "./modules/auth/auth.controller.js";
+import { usersRouter } from "./modules/users/users.controller.js";
 
 export function createApp(): Express {
   const app = express();
@@ -15,8 +17,8 @@ export function createApp(): Express {
   app.use(cookieParser());
 
   app.use(healthRouter);
-  // Feature modules are mounted here sprint by sprint:
-  // app.use("/api/auth", authRouter);   // Sprint 1
+  app.use("/api/auth", authRouter); // Sprint 1
+  app.use("/api/users", usersRouter); // Sprint 1
 
   app.use(notFound);
   app.use(errorHandler);
