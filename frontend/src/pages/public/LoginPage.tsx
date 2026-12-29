@@ -36,7 +36,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(800px_500px_at_50%_-10%,rgba(245,158,11,0.22),transparent_60%),#0c0a09] px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10"
+      style={{ background: "radial-gradient(800px 500px at 50% -10%, rgba(245,158,11,0.25), transparent 60%), #0c0a09" }}>
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-amber-500 text-stone-950 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-400/40">
