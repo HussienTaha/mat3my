@@ -20,3 +20,6 @@ paymentsRouter.post("/invoices/:id/cancel", managers, asyncHandler(paymentsContr
 paymentsRouter.post("/shifts/open", cashierUp, asyncHandler(paymentsController.openShift));
 paymentsRouter.get("/shifts/current", cashierUp, asyncHandler(paymentsController.currentShift));
 paymentsRouter.post("/shifts/close", cashierUp, asyncHandler(paymentsController.closeShift));
+
+export const publicBrandingRouter = Router();
+publicBrandingRouter.get("/branding", asyncHandler(paymentsController.getSettings));

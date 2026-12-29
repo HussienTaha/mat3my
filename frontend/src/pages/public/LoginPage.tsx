@@ -1,10 +1,18 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { ChefHat, KeyRound, Loader2 } from "lucide-react";
+import { api } from "../../api/client";
 import { apiErrorMessage } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 
 export default function LoginPage() {
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
+  useEffect(() => {
+    api.get("/public/branding").then((res) => {
+      setBrand({ name: res.data.data.restaurantName ?? "مطعمي", logoUrl: res.data.data.logoUrl ?? null });
+    }).catch(() => {});
+  }, []);
   const { login, pinLogin } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"password" | "pin">("password");
@@ -29,13 +37,13 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-stone-950 px-4 py-10">
+    <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(800px_500px_at_50%_-10%,rgba(245,158,11,0.22),transparent_60%),#0c0a09] px-4 py-10">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500 text-stone-950">
-            <ChefHat size={34} />
+          <div className="mx-auto mb-4 flex h-24 w-24 items-center justify-center overflow-hidden rounded-3xl bg-amber-500 text-stone-950 shadow-2xl shadow-amber-500/20 ring-1 ring-amber-400/40">
+            {brand.logoUrl ? <img src={brand.logoUrl} alt="لوجو المطعم" className="h-full w-full rounded-2xl object-cover" /> : <ChefHat size={34} />}
           </div>
-          <h1 className="text-3xl font-bold text-stone-50">مطعمي</h1>
+          <h1 className="text-3xl font-bold text-stone-50">{brand.name}</h1>
           <p className="mt-1 text-sm text-stone-400">دخول الموظفين</p>
         </div>
 
