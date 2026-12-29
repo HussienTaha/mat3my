@@ -68,8 +68,8 @@ export default function InventoryPage() {
     } catch (err) { toast("error", apiErrorMessage(err)); }
   }
 
-  async function toggleLink(ingredient: Ingredient, item: MenuItem, checked: boolean) {
-    const qty = Math.max(1, Math.round(Number(linkQty[`${ingredient.id}-${item.id}`]) || 1));
+  async function toggleLink(ingredient: Ingredient, item: MenuItem, checked: boolean, qtyOverride?: number) {
+    const qty = qtyOverride ?? Math.max(1, Math.round(Number(linkQty[`${ingredient.id}-${item.id}`]) || 1));
     const existing = item.ingredients.map((l) => ({
       ingredientId: l.ingredientId, isDefault: l.isDefault, isRemovable: l.isRemovable,
       extraPriceCents: l.extraPriceCents, recipeQty: l.recipeQty ?? 1,
@@ -216,7 +216,18 @@ export default function InventoryPage() {
                             {item.name}
                           </label>
                           {link ? (
-                            <span className="text-stone-500">بيستهلك {link.recipeQty ?? 1} {unitLabels[ingredient.unit ?? "piece"]}</span>
+                            <span className="flex items-center gap-1 text-stone-500">
+                              بيستهلك
+                              <input type="number" min="0" dir="ltr" defaultValue={link.recipeQty ?? 1} aria-label="كمية الوصفة"
+                                onBlur={(e) => {
+                                  const qty = Math.max(0, Math.round(Number(e.target.value) || 0));
+                                  if (qty !== (link.recipeQty ?? 1)) {
+                                    toggleLink(ingredient, item, true, qty);
+                                  }
+                                }}
+                                className="w-20 rounded-lg border border-stone-200 bg-white px-2 py-1 text-left font-bold text-stone-900" />
+                              {unitLabels[ingredient.unit ?? "piece"]}
+                            </span>
                           ) : (
                             <input type="number" min="1" dir="ltr" placeholder="الكمية" aria-label="كمية الوصفة"
                               value={linkQty[`${ingredient.id}-${item.id}`] ?? ""}
