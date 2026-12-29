@@ -158,3 +158,63 @@ model TableSession {
   @@index([tableId, closedAt])
   @@map("table_sessions")
 }
+
+enum OrderType {
+  DINE_IN
+  TAKEAWAY
+}
+
+enum OrderStatus {
+  NEW
+  PREPARING
+  READY
+  SERVED
+  COMPLETED
+  CANCELLED
+}
+
+model Order {
+  id           Int         @id @default(autoincrement())
+  type         OrderType   @default(DINE_IN)
+  status       OrderStatus @default(NEW)
+  tableId      Int?        @map("table_id")
+  sessionId    Int?        @map("session_id")
+  totalCents   Int         @map("total_cents")
+  note         String?
+  cancelReason String?     @map("cancel_reason")
+  items        OrderItem[]
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([status, createdAt])
+  @@index([sessionId])
+  @@map("orders")
+}
+
+model OrderItem {
+  id             Int                 @id @default(autoincrement())
+  orderId        Int                 @map("order_id")
+  order          Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItemId     Int?                @map("menu_item_id")
+  nameSnapshot   String              @map("name_snapshot")
+  priceCents     Int                 @map("price_cents")
+  quantity       Int                 @default(1)
+  note           String?
+  modifiers      OrderItemModifier[]
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model OrderItemModifier {
+  id             Int       @id @default(autoincrement())
+  orderItemId    Int       @map("order_item_id")
+  orderItem      OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  ingredientId   Int?      @map("ingredient_id")
+  nameSnapshot   String    @map("name_snapshot")
+  kind           String
+  priceCents     Int       @default(0) @map("price_cents")
+
+  @@index([orderItemId])
+  @@map("order_item_modifiers")
+}

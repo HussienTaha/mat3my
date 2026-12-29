@@ -34,6 +34,11 @@ export const menuService = {
   async archiveIngredient(id: number): Promise<Ingredient> {
     return (await api.patch(`/menu/ingredients/${id}`, { isArchived: true })).data.data;
   },
+  async uploadItemImage(id: number, file: File): Promise<MenuItem> {
+    const form = new FormData();
+    form.append("image", file);
+    return (await api.post(`/menu/items/${id}/image`, form)).data.data;
+  },
   async deleteItem(id: number): Promise<void> {
     await api.delete(`/menu/items/${id}`);
   },

@@ -69,3 +69,9 @@ export async function createIngredient(req: AuthRequest, res: Response) {
 export async function updateIngredient(req: AuthRequest, res: Response) {
   res.json({ success: true, data: await menuService.updateIngredient(idParam(req), updateIngredientSchema.parse(req.body)) });
 }
+
+export async function uploadItemImage(req: AuthRequest, res: Response) {
+  if (!req.file) throw new AppError(400, "Image file is required");
+  const imageUrl = `/uploads/${req.file.filename}`;
+  res.json({ success: true, data: await menuService.updateItem(req.user!, idParam(req), { imageUrl }) });
+}

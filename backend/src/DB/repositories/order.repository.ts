@@ -1,0 +1,59 @@
+import { prisma } from "../prisma.js";
+
+const orderInclude = {
+  items: { include: { modifiers: true }, orderBy: { id: "asc" as const } },
+};
+
+export const orderRepository = {
+  async list(status: string | undefined, page: number, limit: number) {
+    const where = status ? { status: status as never } : {};
+    const [orders, total] = await prisma.$transaction([
+      prisma.order.findMany({
+        where, include: orderInclude,
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit, take: limit,
+      }),
+      prisma.order.count({ where }),
+    ]);
+    return { orders, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
+  },
+  findById(id: number) {
+    return prisma.order.findUnique({ where: { id }, include: orderInclude });
+  },
+  countRecentBySession(sessionId: number, since: Date) {
+    return prisma.order.count({ where: { sessionId, createdAt: { gte: since } } });
+  },
+  create(data: {
+    type: "DINE_IN" | "TAKEAWAY";
+    tableId?: number;
+    sessionId?: number;
+    totalCents: number;
+    note?: string;
+    items: {
+      menuItemId: number; nameSnapshot: string; priceCents: number; quantity: number; note?: string;
+      modifiers: { ingredientId: number; nameSnapshot: string; kind: string; priceCents: number }[];
+    }[];
+  }) {
+    return prisma.order.create({
+      data: {
+        type: data.type, tableId: data.tableId, sessionId: data.sessionId,
+        totalCents: data.totalCents, note: data.note,
+        items: {
+          create: data.items.map((item) => ({
+            menuItemId: item.menuItemId, nameSnapshot: item.nameSnapshot,
+            priceCents: item.priceCents, quantity: item.quantity, note: item.note,
+            modifiers: { create: item.modifiers },
+          })),
+        },
+      },
+      include: orderInclude,
+    });
+  },
+  updateStatus(id: number, status: string, cancelReason?: string) {
+    return prisma.order.update({
+      where: { id },
+      data: { status: status as never, cancelReason },
+      include: orderInclude,
+    });
+  },
+};

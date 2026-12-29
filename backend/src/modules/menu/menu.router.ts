@@ -2,6 +2,7 @@ import { Router } from "express";
 import { authenticate, authorize } from "../../middleware/auth.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
 import * as menuController from "./menu.controller.js";
+import { uploadItemImage } from "../../middleware/upload.js";
 
 export const menuRouter = Router();
 menuRouter.use(authenticate);
@@ -18,6 +19,7 @@ menuRouter.post("/items", managers, asyncHandler(menuController.createItem));
 menuRouter.patch("/items/:id", asyncHandler(menuController.updateItem));
 menuRouter.delete("/items/:id", managers, asyncHandler(menuController.deleteItem));
 menuRouter.put("/items/:id/ingredients", managers, asyncHandler(menuController.setItemIngredients));
+menuRouter.post("/items/:id/image", managers, uploadItemImage, asyncHandler(menuController.uploadItemImage));
 
 // Ingredients
 menuRouter.get("/ingredients", asyncHandler(menuController.listIngredients));

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, ImagePlus, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
@@ -244,9 +244,13 @@ export default function MenuPage() {
               {items.filter((i) => i.categoryId === cat.id && !i.isArchived).map((item) => (
                 <article key={item.id}
                   className={`group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:shadow-md ${item.isAvailable ? "" : "opacity-60"}`}>
-                  <div className="mb-4 flex h-24 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100">
-                    <UtensilsCrossed size={34} className="text-amber-500/70" />
-                  </div>
+                  {item.imageUrl ? (
+                    <img src={item.imageUrl} alt={item.name} className="mb-4 h-36 w-full rounded-2xl object-cover" loading="lazy" />
+                  ) : (
+                    <div className="mb-4 flex h-24 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100">
+                      <UtensilsCrossed size={34} className="text-amber-500/70" />
+                    </div>
+                  )}
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
@@ -274,6 +278,16 @@ export default function MenuPage() {
                       className="flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                       <Pencil size={13} /> تعديل
                     </button>
+                    <label className="flex cursor-pointer items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
+                      <ImagePlus size={13} /> صورة
+                      <input type="file" accept="image/*" className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try { await menuService.uploadItemImage(item.id, file); toast("success", "الصورة اترفعت"); await load(); }
+                          catch (err) { setError(apiErrorMessage(err)); }
+                        }} />
+                    </label>
                     <button onClick={() => openIngredients(item)}
                       className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                       المكونات

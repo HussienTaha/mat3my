@@ -9,6 +9,7 @@ import { authRouter } from "./modules/auth/auth.router.js";
 import { usersRouter } from "./modules/users/users.router.js";
 import { menuRouter } from "./modules/menu/menu.router.js";
 import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.router.js";
+import { ordersRouter, publicOrdersRouter } from "./modules/orders/orders.router.js";
 
 export function createApp(): Express {
   const app = express();
@@ -16,6 +17,7 @@ export function createApp(): Express {
   app.use(helmet());
   app.use(cors({ origin: env.CLIENT_URL, credentials: true }));
   app.use(express.json());
+  app.use("/uploads", express.static("uploads")); // Sprint 4 item images (local)
   app.use(cookieParser());
 
   app.use(healthRouter);
@@ -24,6 +26,8 @@ export function createApp(): Express {
   app.use("/api/menu", menuRouter); // Sprint 2
   app.use("/api/tables", tablesRouter); // Sprint 3
   app.use("/api/public/tables", publicTablesRouter); // Sprint 3 customer QR
+  app.use("/api/orders", ordersRouter); // Sprint 4
+  app.use("/api/public/tables", publicOrdersRouter); // Sprint 4 customer menu + order
 
   app.use(notFound);
   app.use(errorHandler);

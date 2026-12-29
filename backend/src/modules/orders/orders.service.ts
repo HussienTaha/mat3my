@@ -1,0 +1,84 @@
+import { menuRepository } from "../../DB/repositories/menu.repository.js";
+import { orderRepository } from "../../DB/repositories/order.repository.js";
+import { tableRepository } from "../../DB/repositories/table.repository.js";
+import { AppError } from "../../utils/AppError.js";
+import type { createOrderSchema } from "./orders.validation.js";
+import type { z } from "zod";
+
+type CreateOrderDto = z.infer<typeof createOrderSchema>;
+
+const transitions: Record<string, string[]> = {
+  NEW: ["PREPARING", "CANCELLED"],
+  PREPARING: ["READY", "CANCELLED"],
+  READY: ["SERVED"],
+  SERVED: ["COMPLETED"],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+export const ordersService = {
+  list: (status: string | undefined, page: number, limit: number) => orderRepository.list(status, page, limit),
+
+  async publicMenu(token: string) {
+    const table = await tableRepository.findByToken(token);
+    if (!table || table.isArchived) throw new AppError(404, "Table not found");
+    const [categories, paged] = await Promise.all([
+      menuRepository.listCategories(false),
+      menuRepository.listItems(false, 1, 50),
+    ]);
+    return {
+      table: { number: table.number, name: table.name, sessionOpen: table.sessions.length > 0 },
+      categories,
+      items: paged.items.filter((i) => i.isAvailable),
+    };
+  },
+
+  async createFromTable(token: string, dto: CreateOrderDto) {
+    const table = await tableRepository.findByToken(token);
+    if (!table || table.isArchived) throw new AppError(404, "Table not found");
+    const session = table.sessions[0];
+    if (!session) throw new AppError(409, "Table session is not open");
+    const recent = await orderRepository.countRecentBySession(session.id, new Date(Date.now() - 60_000));
+    if (recent >= 5) throw new AppError(429, "Too many orders, wait a minute");
+
+    const built = [];
+    let totalCents = 0;
+    for (const line of dto.items) {
+      const item = await menuRepository.findItem(line.menuItemId);
+      if (!item || item.isArchived || !item.isAvailable) throw new AppError(400, "Item is not available");
+      const links = new Map(item.ingredients.map((l) => [l.ingredientId, l]));
+      const modifiers = [];
+      let linePrice = item.priceCents;
+      for (const ingredientId of line.removedIngredientIds) {
+        const link = links.get(ingredientId);
+        if (!link || !link.isDefault || !link.isRemovable) throw new AppError(400, "Ingredient cannot be removed");
+        modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "REMOVED", priceCents: 0 });
+      }
+      for (const ingredientId of line.extraIngredientIds) {
+        const link = links.get(ingredientId);
+        if (!link || link.isDefault) throw new AppError(400, "Extra is not available for this item");
+        modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents: link.extraPriceCents });
+        linePrice += link.extraPriceCents;
+      }
+      totalCents += linePrice * line.quantity;
+      built.push({
+        menuItemId: item.id, nameSnapshot: item.name, priceCents: linePrice,
+        quantity: line.quantity, note: line.note, modifiers,
+      });
+    }
+    return orderRepository.create({
+      type: "DINE_IN", tableId: table.id, sessionId: session.id,
+      totalCents, note: dto.note, items: built,
+    });
+  },
+
+  async updateStatus(id: number, status: string, cancelReason?: string) {
+    const order = await orderRepository.findById(id);
+    if (!order) throw new AppError(404, "Order not found");
+    if (!transitions[order.status]?.includes(status)) {
+      throw new AppError(400, `Cannot move order from ${order.status} to ${status}`);
+    }
+    if (status === "CANCELLED" && !cancelReason) throw new AppError(400, "Cancel reason is required");
+    return orderRepository.updateStatus(id, status, cancelReason);
+  },
+};

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
-import { Armchair, ChefHat, LayoutDashboard, LogOut, UtensilsCrossed, Users } from "lucide-react";
+import { Armchair, ChefHat, LayoutDashboard, LogOut, ReceiptText, UtensilsCrossed, Users } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { roleLabels } from "../../types/auth";
 
@@ -37,6 +37,7 @@ export default function DashboardLayout() {
           {canSeeTables && (
             <NavLink to="/tables" className={linkClass}><Armchair size={18} /> الترابيزات</NavLink>
           )}
+          <NavLink to="/orders" className={linkClass}><ReceiptText size={18} /> الأوردرات</NavLink>
           {canManageStaff && (
             <NavLink to="/staff" className={linkClass}><Users size={18} /> الموظفين</NavLink>
           )}
