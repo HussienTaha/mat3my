@@ -13,6 +13,11 @@ function conflict(err: unknown): never {
 export const menuService = {
   listCategories: (all: boolean) => menuRepository.listCategories(all),
   async createCategory(dto: { name: string; sortOrder: number }) {
+    const existing = await menuRepository.findCategoryByName(dto.name);
+    if (existing) {
+      if (!existing.isArchived) throw new AppError(409, "Name already exists");
+      return menuRepository.updateCategory(existing.id, { isArchived: false });
+    }
     try { return await menuRepository.createCategory(dto.name, dto.sortOrder); } catch (e) { conflict(e); }
   },
   async updateCategory(id: number, dto: Record<string, unknown>) {
@@ -46,10 +51,23 @@ export const menuService = {
 
   listIngredients: (all: boolean) => menuRepository.listIngredients(all),
   async createIngredient(name: string) {
+    const existing = await menuRepository.findIngredientByName(name);
+    if (existing) {
+      if (!existing.isArchived) throw new AppError(409, "Name already exists");
+      return menuRepository.updateIngredient(existing.id, { isArchived: false });
+    }
     try { return await menuRepository.createIngredient(name); } catch (e) { conflict(e); }
   },
   async updateIngredient(id: number, dto: Record<string, unknown>) {
     try { return await menuRepository.updateIngredient(id, dto); } catch (e) { conflict(e); }
+  },
+
+  async deleteArchivedItem(id: number) {
+    const item = await menuRepository.findItem(id);
+    if (!item) throw new AppError(404, "Item not found");
+    if (!item.isArchived) throw new AppError(400, "Archive the item first");
+    await menuRepository.deleteItem(id);
+    return { id };
   },
 
   async setItemIngredients(id: number, dto: SetItemIngredientsDto) {

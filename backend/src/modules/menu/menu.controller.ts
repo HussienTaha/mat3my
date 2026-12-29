@@ -52,6 +52,10 @@ menuRouter.patch("/items/:id", async (req: AuthRequest, res: Response, next) => 
     res.json({ success: true, data: await menuService.updateItem(req.user!, idParam(req), dto) });
   } catch (e) { next(e); }
 });
+menuRouter.delete("/items/:id", managers, async (req: AuthRequest, res: Response, next) => {
+  try { ok(res, await menuService.deleteArchivedItem(Number(req.params.id))); } catch (e) { next(e); }
+});
+
 menuRouter.put("/items/:id/ingredients", managers, async (req: AuthRequest, res: Response, next) => {
   try { res.json({ success: true, data: await menuService.setItemIngredients(idParam(req), setItemIngredientsSchema.parse(req.body)) }); } catch (e) { next(e); }
 });

@@ -18,6 +18,9 @@ export const menuRepository = {
   createCategory(name: string, sortOrder: number) {
     return prisma.category.create({ data: { name, sortOrder } });
   },
+  findCategoryByName(name: string) {
+    return prisma.category.findUnique({ where: { name } });
+  },
   updateCategory(id: number, data: Record<string, unknown>) {
     return prisma.category.update({ where: { id }, data });
   },
@@ -38,6 +41,9 @@ export const menuRepository = {
   createItem(data: { categoryId: number; name: string; description?: string; priceCents: number; imageUrl?: string; sortOrder: number }) {
     return prisma.menuItem.create({ data, include: itemInclude });
   },
+  deleteItem(id: number) {
+    return prisma.menuItem.delete({ where: { id } });
+  },
   updateItem(id: number, data: Record<string, unknown>) {
     return prisma.menuItem.update({ where: { id }, data, include: itemInclude });
   },
@@ -50,6 +56,9 @@ export const menuRepository = {
   },
   createIngredient(name: string) {
     return prisma.ingredient.create({ data: { name } });
+  },
+  findIngredientByName(name: string) {
+    return prisma.ingredient.findUnique({ where: { name } });
   },
   updateIngredient(id: number, data: Record<string, unknown>) {
     return prisma.ingredient.update({ where: { id }, data });

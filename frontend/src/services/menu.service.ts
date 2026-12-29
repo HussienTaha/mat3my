@@ -33,6 +33,9 @@ export const menuService = {
   async archiveIngredient(id: number): Promise<Ingredient> {
     return (await api.patch(`/menu/ingredients/${id}`, { isArchived: true })).data.data;
   },
+  async deleteItem(id: number): Promise<void> {
+    await api.delete(`/menu/items/${id}`);
+  },
   async restoreItem(id: number): Promise<MenuItem> {
     return (await api.patch(`/menu/items/${id}`, { isArchived: false })).data.data;
   },

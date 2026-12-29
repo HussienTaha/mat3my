@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, Layers, Pencil, Plus, Salad, UtensilsCrossed, X } from "lucide-react";
+import { Archive, ArchiveRestore, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
@@ -68,6 +68,11 @@ export default function MenuPage() {
   }
   async function archiveItem(item: MenuItem) {
     try { await menuService.archiveItem(item.id); await load(); }
+    catch (err) { setError(apiErrorMessage(err)); }
+  }
+  async function deleteItem(item: MenuItem) {
+    if (!window.confirm(`حذف ${item.name} نهائيًا؟ مش هيقدر يرجع.`)) return;
+    try { await menuService.deleteItem(item.id); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
   async function restoreItem(item: MenuItem) {
@@ -295,6 +300,10 @@ export default function MenuPage() {
                 <button onClick={() => restoreItem(item)}
                   className="ms-auto flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800 transition hover:bg-green-200 active:scale-95">
                   <ArchiveRestore size={14} /> استرجاع
+                </button>
+                <button onClick={() => deleteItem(item)} aria-label={`حذف ${item.name} نهائيًا`}
+                  className="flex items-center gap-1.5 rounded-full bg-red-50 px-3 py-1.5 text-xs font-bold text-red-600 transition hover:bg-red-100 active:scale-95">
+                  <Trash2 size={14} /> حذف نهائي
                 </button>
               </li>
             ))}
