@@ -38,6 +38,9 @@ export default function DashboardLayout() {
             <NavLink to="/tables" className={linkClass}><Armchair size={18} /> الترابيزات</NavLink>
           )}
           <NavLink to="/orders" className={linkClass}><ReceiptText size={18} /> الأوردرات</NavLink>
+          {(user?.role === "ADMIN" || user?.role === "MANAGER" || user?.role === "KITCHEN") && (
+            <NavLink to="/kitchen" className={linkClass}><ChefHat size={18} /> المطبخ</NavLink>
+          )}
           {canManageStaff && (
             <NavLink to="/staff" className={linkClass}><Users size={18} /> الموظفين</NavLink>
           )}

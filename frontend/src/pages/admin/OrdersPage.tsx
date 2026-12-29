@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, ReceiptText } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { ordersService } from "../../services/orders.service";
+import { staffSocket } from "../../services/socket";
 import { egp } from "../../types/menu";
 import { orderStatusLabels, type Order, type OrderStatus } from "../../types/order";
 
@@ -40,11 +41,19 @@ export default function OrdersPage() {
 
   useEffect(() => { load(); }, [load]);
 
-  // Live-ish until Sprint 5 Socket.IO: poll for new orders every 5 seconds.
   useEffect(() => {
-    const timer = setInterval(() => { load(); }, 5000);
-    return () => clearInterval(timer);
-  }, [load]);
+    const socket = staffSocket();
+    const refresh = () => load();
+    const onCreated = (order: Order) => { toast("success", `أوردر جديد #${order.id}`); load(); };
+    socket.on("order:created", onCreated);
+    socket.on("order:updated", refresh);
+    socket.on("connect", refresh);
+    return () => {
+      socket.off("order:created", onCreated);
+      socket.off("order:updated", refresh);
+      socket.off("connect", refresh);
+    };
+  }, [load, toast]);
 
   async function move(order: Order) {
     const next = nextStatus[order.status];

@@ -29,6 +29,7 @@ export const orderRepository = {
     sessionId?: number;
     totalCents: number;
     note?: string;
+    trackingToken?: string;
     items: {
       menuItemId: number; nameSnapshot: string; priceCents: number; quantity: number; note?: string;
       modifiers: { ingredientId: number; nameSnapshot: string; kind: string; priceCents: number }[];
@@ -37,7 +38,7 @@ export const orderRepository = {
     return prisma.order.create({
       data: {
         type: data.type, tableId: data.tableId, sessionId: data.sessionId,
-        totalCents: data.totalCents, note: data.note,
+        totalCents: data.totalCents, note: data.note, trackingToken: data.trackingToken,
         items: {
           create: data.items.map((item) => ({
             menuItemId: item.menuItemId, nameSnapshot: item.nameSnapshot,

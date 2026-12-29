@@ -2,6 +2,8 @@ import { menuRepository } from "../../DB/repositories/menu.repository.js";
 import { orderRepository } from "../../DB/repositories/order.repository.js";
 import { tableRepository } from "../../DB/repositories/table.repository.js";
 import { AppError } from "../../utils/AppError.js";
+import { randomBytes } from "node:crypto";
+import { emitOrderCreated, emitOrderUpdated } from "../../socket.js";
 import type { createOrderSchema } from "./orders.validation.js";
 import type { z } from "zod";
 
@@ -66,10 +68,13 @@ export const ordersService = {
         quantity: line.quantity, note: line.note, modifiers,
       });
     }
-    return orderRepository.create({
+    const order = await orderRepository.create({
       type: "DINE_IN", tableId: table.id, sessionId: session.id,
       totalCents, note: dto.note, items: built,
+      trackingToken: randomBytes(24).toString("hex"),
     });
+    emitOrderCreated(order);
+    return order;
   },
 
   async updateStatus(id: number, status: string, cancelReason?: string) {
@@ -79,6 +84,8 @@ export const ordersService = {
       throw new AppError(400, `Cannot move order from ${order.status} to ${status}`);
     }
     if (status === "CANCELLED" && !cancelReason) throw new AppError(400, "Cancel reason is required");
-    return orderRepository.updateStatus(id, status, cancelReason);
+    const updated = await orderRepository.updateStatus(id, status, cancelReason);
+    emitOrderUpdated(updated);
+    return updated;
   },
 };

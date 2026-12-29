@@ -24,6 +24,7 @@ export interface Order {
   totalCents: number;
   note: string | null;
   cancelReason: string | null;
+  trackingToken: string | null;
   items: OrderItem[];
   createdAt: string;
 }

@@ -3,6 +3,8 @@ import { useParams } from "react-router-dom";
 import { CheckCircle2, Loader2, Minus, Plus, ShoppingBasket, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { ordersService, type CartLineInput } from "../../services/orders.service";
+import { customerSocket } from "../../services/socket";
+import type { Order, OrderStatus } from "../../types/order";
 import { egp, type Category, type MenuItem } from "../../types/menu";
 
 interface CartLine extends CartLineInput {
@@ -12,6 +14,14 @@ interface CartLine extends CartLineInput {
   removedNames: string[];
   extraNames: string[];
 }
+
+
+const trackingSteps: { status: OrderStatus; label: string }[] = [
+  { status: "NEW", label: "وصل المطبخ" },
+  { status: "PREPARING", label: "بيتحضر" },
+  { status: "READY", label: "جاهز" },
+  { status: "SERVED", label: "وصل ترابيزتك" },
+];
 
 export default function CustomerTablePage() {
   const { token } = useParams();
@@ -26,6 +36,7 @@ export default function CustomerTablePage() {
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
   const [sentOrderId, setSentOrderId] = useState<number | null>(null);
+  const [tracked, setTracked] = useState<Order[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -36,6 +47,18 @@ export default function CustomerTablePage() {
       })
       .catch(() => setState("error"));
   }, [token]);
+
+  useEffect(() => {
+    const socket = customerSocket();
+    const join = () => tracked.forEach((o) => o.trackingToken && socket.emit("track-order", o.trackingToken));
+    socket.on("connect", join);
+    socket.on("order:updated", (order: Order) => {
+      setTracked((prev) => prev.map((o) => (o.id === order.id ? order : o)));
+    });
+    join();
+    return () => { socket.disconnect(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tracked.length]);
 
   const totalCents = useMemo(
     () => cart.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0),
@@ -71,6 +94,7 @@ export default function CustomerTablePage() {
     try {
       const order = await ordersService.createTableOrder(token, cart.map(({ key, name, unitPriceCents, removedNames, extraNames, ...line }) => line));
       setSentOrderId(order.id);
+      setTracked((prev) => [order, ...prev]);
       setCart([]);
     } catch (err) { setError(apiErrorMessage(err)); }
     finally { setSending(false); }
@@ -105,6 +129,31 @@ export default function CustomerTablePage() {
           <CheckCircle2 size={20} /> الأوردر رقم {sentOrderId} وصل المطبخ، بالهنا والشفا
         </div>
       )}
+      {tracked.map((order) => {
+        const stepIndex = trackingSteps.findIndex((s) => s.status === order.status);
+        return (
+          <section key={order.id} className="mx-auto mt-4 max-w-2xl rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+            <h2 className="font-extrabold text-stone-900">متابعة أوردر #{order.id}</h2>
+            {order.status === "CANCELLED" ? (
+              <p className="mt-2 font-bold text-red-600">الأوردر اتلغى{order.cancelReason ? `: ${order.cancelReason}` : ""}</p>
+            ) : order.status === "SERVED" || order.status === "COMPLETED" ? (
+              <p className="mt-2 text-lg font-extrabold text-green-700">بالهنا والشفا</p>
+            ) : (
+              <ol className="mt-4 flex items-center">
+                {trackingSteps.map((step, i) => (
+                  <li key={step.status} className="flex flex-1 items-center last:flex-none">
+                    <span className="flex flex-col items-center gap-1">
+                      <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold ${i <= stepIndex ? "bg-amber-500 text-stone-950" : "bg-stone-100 text-stone-400"}`}>{i + 1}</span>
+                      <span className={`whitespace-nowrap text-[11px] font-bold ${i <= stepIndex ? "text-stone-900" : "text-stone-400"}`}>{step.label}</span>
+                    </span>
+                    {i < trackingSteps.length - 1 && <span className={`mx-1 mb-5 h-1 flex-1 rounded ${i < stepIndex ? "bg-amber-500" : "bg-stone-100"}`} />}
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        );
+      })}
       {error && (
         <div className="mx-auto mt-4 max-w-2xl rounded-2xl bg-red-600 px-4 py-3 font-bold text-white">{error}</div>
       )}

@@ -182,6 +182,7 @@ model Order {
   totalCents   Int         @map("total_cents")
   note         String?
   cancelReason String?     @map("cancel_reason")
+  trackingToken String?    @unique @map("tracking_token")
   items        OrderItem[]
   createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz
