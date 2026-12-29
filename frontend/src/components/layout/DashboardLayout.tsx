@@ -7,6 +7,7 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const canManageStaff = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const canSeeTables = canManageStaff || user?.role === "CASHIER" || user?.role === "WAITER";
 
   async function onLogout() {
     await logout();
@@ -32,6 +33,8 @@ export default function DashboardLayout() {
           <NavLink to="/" end className={linkClass}><LayoutDashboard size={18} /> نظرة عامة</NavLink>
           {canManageStaff && (
             <NavLink to="/menu" className={linkClass}><UtensilsCrossed size={18} /> المنيو</NavLink>
+          )}
+          {canSeeTables && (
             <NavLink to="/tables" className={linkClass}><Armchair size={18} /> الترابيزات</NavLink>
           )}
           {canManageStaff && (
