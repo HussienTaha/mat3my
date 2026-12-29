@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, Armchair, ChevronLeft, ChevronRight, Plus, Printer, QrCode, RefreshCw, Users, X } from "lucide-react";
+import { Archive, Armchair, ChevronLeft, ChevronRight, Pencil, Plus, Printer, QrCode, RefreshCw, Users, X } from "lucide-react";
 import QRCode from "qrcode";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
@@ -27,6 +27,8 @@ export default function TablesPage() {
   const [bulkCount, setBulkCount] = useState("10");
   const [capacity, setCapacity] = useState("4");
   const [qrTable, setQrTable] = useState<RestaurantTable | null>(null);
+  const [editing, setEditing] = useState<RestaurantTable | null>(null);
+  const [editForm, setEditForm] = useState({ name: "", capacity: "4", status: "AVAILABLE" as TableStatus });
   const [qrImage, setQrImage] = useState("");
 
   const toast = useCallback((kind: ToastData["kind"], message: string) => {
@@ -56,6 +58,19 @@ export default function TablesPage() {
     await act(() => tablesService.bulkCreate(Number(bulkCount), Number(capacity)), "الترابيزات اتضافت");
   }
 
+  function openEdit(table: RestaurantTable) {
+    setEditing(table);
+    setEditForm({ name: table.name ?? "", capacity: String(table.capacity), status: table.status });
+  }
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault();
+    if (!editing) return;
+    await act(
+      () => tablesService.update(editing.id, { name: editForm.name || null, capacity: Number(editForm.capacity), status: editForm.status }),
+      "الترابيزة اتعدلت",
+    );
+    setEditing(null);
+  }
   async function showQr(table: RestaurantTable) {
     setQrTable(table);
     const url = `${window.location.origin}/t/${table.qrToken}`;
@@ -129,6 +144,10 @@ export default function TablesPage() {
                     فتح جلسة
                   </button>
                 )}
+                <button onClick={() => openEdit(table)}
+                  className="flex items-center gap-1 rounded-full bg-stone-100 px-3.5 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
+                  <Pencil size={14} /> تعديل
+                </button>
                 <button onClick={() => showQr(table)}
                   className="flex items-center gap-1 rounded-full bg-stone-100 px-3.5 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                   <QrCode size={14} /> QR
@@ -162,6 +181,39 @@ export default function TablesPage() {
             التالي <ChevronLeft size={16} />
           </button>
         </nav>
+      )}
+
+      {editing && (
+        <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
+          <form onSubmit={saveEdit} className="w-full max-w-md rounded-3xl bg-white p-6">
+            <h2 className="mb-4 text-lg font-extrabold text-stone-900">تعديل ترابيزة {editing.number}</h2>
+            <div className="space-y-4">
+              <div>
+                <label htmlFor="edit-table-name" className="mb-1.5 block text-sm font-semibold text-stone-700">الاسم <span className="font-normal text-stone-400">(اختياري)</span></label>
+                <input id="edit-table-name" value={editForm.name} placeholder="مثال: جنب الشباك"
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} className={inputClass} />
+              </div>
+              <div>
+                <label htmlFor="edit-table-cap" className="mb-1.5 block text-sm font-semibold text-stone-700">عدد الكراسي</label>
+                <input id="edit-table-cap" type="number" min="1" max="50" dir="ltr" required value={editForm.capacity}
+                  onChange={(e) => setEditForm({ ...editForm, capacity: e.target.value })} className={`${inputClass} text-left`} />
+              </div>
+              <div>
+                <label htmlFor="edit-table-status" className="mb-1.5 block text-sm font-semibold text-stone-700">الحالة</label>
+                <select id="edit-table-status" value={editForm.status}
+                  onChange={(e) => setEditForm({ ...editForm, status: e.target.value as TableStatus })} className={inputClass}>
+                  {(Object.keys(tableStatusLabels) as TableStatus[]).map((s) => (
+                    <option key={s} value={s}>{tableStatusLabels[s]}</option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="mt-5 flex gap-2">
+              <button className="flex-1 rounded-xl bg-amber-500 py-2.5 font-bold text-stone-950 transition hover:bg-amber-400">حفظ التعديل</button>
+              <button type="button" onClick={() => setEditing(null)} className="flex-1 rounded-xl bg-stone-100 py-2.5 font-bold text-stone-700">إلغاء</button>
+            </div>
+          </form>
+        </div>
       )}
 
       {qrTable && (
