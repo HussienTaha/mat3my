@@ -56,6 +56,10 @@ export default function CashierPage() {
 
   async function pay(method: "CASH" | "CARD") {
     if (!bill || !totals) return;
+    if (bill.orders.length === 0 || totals.totalCents <= 0) {
+      toast("error", "الترابيزة دي لسه مفيش عليها أوردرات، استنى الزبون يطلب الأول");
+      return;
+    }
     try {
       const invoice = await paymentsService.pay(bill.table.id, [{ method, amountCents: totals.totalCents }], discountPercent, discountReason || undefined);
       setReceipt({
@@ -142,7 +146,12 @@ export default function CashierPage() {
         <section className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
           <h2 className="text-xl font-extrabold text-stone-900">فاتورة ترابيزة {bill.table.number}</h2>
           <ul className="mt-4 space-y-2">
-            {bill.orders.map((order) => (
+            {bill.orders.length === 0 && (
+            <p className="rounded-2xl bg-amber-50 px-4 py-3 font-bold text-amber-800 ring-1 ring-amber-100">
+              لسه مفيش أوردرات على الترابيزة دي، أول ما الزبون يطلب هتظهر هنا.
+            </p>
+          )}
+          {bill.orders.map((order) => (
               <li key={order.id} className="rounded-2xl bg-stone-50 p-3">
                 <span className="font-bold text-stone-900">أوردر #{order.id}</span>
                 <ul className="mt-1 text-sm text-stone-600">

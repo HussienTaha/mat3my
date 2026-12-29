@@ -52,6 +52,9 @@ export const paymentsService = {
       throw new AppError(400, "Discount reason is required");
     }
     const bill = await this.bill(tableId);
+    if (bill.orders.length === 0 || bill.subtotalCents <= 0) {
+      throw new AppError(400, "No orders on this table yet");
+    }
     const totals = computeBill(bill.subtotalCents, dto.discountPercent, bill.settings.taxPercent, bill.settings.servicePercent);
     const paid = dto.payments.reduce((sum, p) => sum + p.amountCents, 0);
     if (paid !== totals.totalCents) throw new AppError(400, "Payments must equal the invoice total");
