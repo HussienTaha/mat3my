@@ -35,3 +35,9 @@ main > div { animation: rise 0.35s ease both; }
   100% { transform: scale(1); opacity: 1; }
 }
 [role="dialog"] { animation: pop 0.2s ease both; }
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt-print, #receipt-print * { visibility: visible; }
+  #receipt-print { position: absolute; inset: 0; padding: 16px; }
+}
