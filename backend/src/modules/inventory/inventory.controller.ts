@@ -30,7 +30,14 @@ export async function updateIngredientStock(req: AuthRequest, res: Response) {
 }
 export async function adjustStock(req: AuthRequest, res: Response) {
   const dto = adjustStockSchema.parse(req.body);
-  res.json({ success: true, data: await inventoryRepository.adjust(idParam(req), dto.deltaQty, dto.reason, dto.note) });
+  try {
+    res.json({ success: true, data: await inventoryRepository.adjust(idParam(req), dto.deltaQty, dto.reason, dto.note) });
+  } catch (err) {
+    if (err instanceof Error && err.message === "NEGATIVE_STOCK") {
+      throw new AppError(409, "Stock cannot go below zero");
+    }
+    throw err;
+  }
 }
 export async function listMovements(req: AuthRequest, res: Response) {
   const { page, limit } = paging(req);

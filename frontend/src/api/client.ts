@@ -20,7 +20,22 @@ api.interceptors.response.use(
   },
 );
 
+const arabicMessages: Record<string, string> = {
+  "Name already exists": "الاسم ده موجود قبل كده، اختار اسم تاني",
+  "Archive or move the category items first": "أرشف أصناف التصنيف أو انقلها لتصنيف تاني الأول",
+  "Archive the item first": "أرشف الصنف الأول قبل الحذف النهائي",
+  "Invalid credentials": "اسم المستخدم أو كلمة المرور غلط",
+  "Stock cannot go below zero": "الكمية أكبر من اللي في المخزون",
+  "Table session is not open": "جلسة الترابيزة مش مفتوحة، كلم الويتر",
+  "Too many orders, wait a minute": "أوردرات كتير ورا بعض، استنى دقيقة",
+};
+
 export function apiErrorMessage(err: unknown, fallback = "حصلت مشكلة، حاول تاني"): string {
-  if (axios.isAxiosError(err)) return err.response?.data?.message ?? fallback;
+  if (axios.isAxiosError(err)) {
+    const message: string | undefined = err.response?.data?.message;
+    if (!message) return fallback;
+    if (message.startsWith("Out of stock:")) return `خلص من المخزون: ${message.slice("Out of stock:".length).trim()}`;
+    return arabicMessages[message] ?? message;
+  }
   return fallback;
 }

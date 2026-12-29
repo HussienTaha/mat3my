@@ -19,9 +19,18 @@ export const inventoryRepository = {
   },
   adjust(id: number, deltaQty: number, reason: string, note?: string) {
     return prisma.$transaction(async (tx) => {
-      const ingredient = await tx.ingredient.update({
-        where: { id }, data: { stockQty: { increment: deltaQty } },
-      });
+      if (deltaQty < 0) {
+        const guarded = await tx.ingredient.updateMany({
+          where: { id, stockQty: { gte: -deltaQty } },
+          data: { stockQty: { increment: deltaQty } },
+        });
+        if (guarded.count === 0) throw new Error("NEGATIVE_STOCK");
+      }
+      const ingredient = deltaQty < 0
+        ? await tx.ingredient.findUniqueOrThrow({ where: { id } })
+        : await tx.ingredient.update({
+            where: { id }, data: { stockQty: { increment: deltaQty } },
+          });
       await tx.stockMovement.create({ data: { ingredientId: id, deltaQty, reason, note } });
       return ingredient;
     });
