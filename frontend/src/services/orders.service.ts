@@ -11,8 +11,8 @@ export interface CartLineInput {
 }
 
 export const ordersService = {
-  async list(page = 1, status?: OrderStatus): Promise<{ orders: Order[]; total: number; totalPages: number }> {
-    const res = await api.get("/orders", { params: { page, status } });
+  async list(page = 1, status?: OrderStatus, date?: string): Promise<{ orders: Order[]; total: number; totalPages: number }> {
+    const res = await api.get("/orders", { params: { page, status, date } });
     return { orders: res.data.data, total: res.data.pagination.total, totalPages: res.data.pagination.totalPages };
   },
   async updateStatus(id: number, status: OrderStatus, cancelReason?: string): Promise<Order> {

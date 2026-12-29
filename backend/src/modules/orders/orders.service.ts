@@ -19,7 +19,7 @@ const transitions: Record<string, string[]> = {
 };
 
 export const ordersService = {
-  list: (status: string | undefined, page: number, limit: number) => orderRepository.list(status, page, limit),
+  list: (status: string | undefined, page: number, limit: number, date?: string) => orderRepository.list(status, page, limit, date),
 
   async publicMenu(token: string) {
     const table = await tableRepository.findByToken(token);

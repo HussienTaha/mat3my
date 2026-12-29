@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, ReceiptText } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, ReceiptText } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { ordersService } from "../../services/orders.service";
@@ -22,6 +22,7 @@ const statusStyles: Record<OrderStatus, string> = {
 export default function OrdersPage() {
   const [orders, setOrders] = useState<Order[]>([]);
   const [page, setPage] = useState(1);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastData[]>([]);
@@ -32,12 +33,12 @@ export default function OrdersPage() {
 
   const load = useCallback(async () => {
     try {
-      const paged = await ordersService.list(page);
+      const paged = await ordersService.list(page, undefined, date);
       setOrders(paged.orders);
       setTotalPages(paged.totalPages);
     } catch (err) { toast("error", apiErrorMessage(err)); }
     finally { setLoading(false); }
-  }, [page, toast]);
+  }, [page, date, toast]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -82,11 +83,17 @@ export default function OrdersPage() {
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header>
         <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">الأوردرات</h1>
-        <p className="mt-1 text-stone-500">كل طلبات الترابيزات بتعديلاتها، وحرك الحالة خطوة خطوة.</p>
+        <p className="mt-1 text-stone-500">أوردرات اليوم اللي تختاره بتعديلاتها، وحرك الحالة خطوة خطوة.</p>
+        <label className="mt-4 flex w-fit items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-stone-100">
+          <CalendarDays size={18} className="text-amber-600" />
+          <input type="date" dir="ltr" value={date} aria-label="اختيار اليوم"
+            onChange={(e) => { setDate(e.target.value); setPage(1); }}
+            className="bg-transparent font-bold text-stone-900 outline-none" />
+        </label>
       </header>
 
       {orders.length === 0 ? (
-        <EmptyState message="مفيش أوردرات لسه، أول ما زبون يطلب هيظهر هنا." />
+        <EmptyState message="مفيش أوردرات في اليوم ده." />
       ) : (
         <section className="grid gap-4 md:grid-cols-2">
           {orders.map((order) => (

@@ -5,8 +5,12 @@ const orderInclude = {
 };
 
 export const orderRepository = {
-  async list(status: string | undefined, page: number, limit: number) {
-    const where = status ? { status: status as never } : {};
+  async list(status: string | undefined, page: number, limit: number, date?: string) {
+    const where: Record<string, unknown> = status ? { status: status as never } : {};
+    if (date) {
+      const start = new Date(`${date}T00:00:00`);
+      where.createdAt = { gte: start, lt: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
+    }
     const [orders, total] = await prisma.$transaction([
       prisma.order.findMany({
         where, include: orderInclude,
