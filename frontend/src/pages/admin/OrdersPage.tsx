@@ -40,6 +40,12 @@ export default function OrdersPage() {
 
   useEffect(() => { load(); }, [load]);
 
+  // Live-ish until Sprint 5 Socket.IO: poll for new orders every 5 seconds.
+  useEffect(() => {
+    const timer = setInterval(() => { load(); }, 5000);
+    return () => clearInterval(timer);
+  }, [load]);
+
   async function move(order: Order) {
     const next = nextStatus[order.status];
     if (!next) return;
