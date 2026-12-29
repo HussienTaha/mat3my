@@ -76,7 +76,7 @@ export default function KitchenPage() {
     <div className="space-y-8">
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header>
-        <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-stone-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">
           <ChefHat className="text-amber-600" /> المطبخ
         </h1>
         <p className="mt-1 text-stone-500">الأوردرات بتوصل لايف بالتعديلات، الأقدم الأول.</p>

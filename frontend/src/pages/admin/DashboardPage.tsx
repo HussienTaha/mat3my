@@ -54,7 +54,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">أهلًا {user?.name}</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">أهلًا {user?.name}</h1>
         <p className="mt-1 text-stone-500">داخل كـ{user ? roleLabels[user.role] : ""}، ودي صورة المطعم دلوقتي.</p>
       </header>
 

@@ -87,7 +87,7 @@ export default function TablesPage() {
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">الترابيزات</h1>
+          <h1 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">الترابيزات</h1>
           <p className="mt-1 text-stone-500">{free} فاضية · {busy} مشغولة · {totalTables} إجمالي</p>
         </div>
         <form onSubmit={bulkCreate} className="flex items-end gap-2 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100">

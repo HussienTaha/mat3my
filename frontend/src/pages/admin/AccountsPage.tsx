@@ -57,7 +57,7 @@ export default function AccountsPage() {
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-stone-900">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">
             <Calculator className="text-amber-600" /> الحسابات
           </h1>
           <p className="mt-1 text-stone-500">حساب كل يوم لوحده، اختار اليوم وشوف فواتيره وإجماليه.</p>
@@ -82,7 +82,7 @@ export default function AccountsPage() {
             ))}
           </section>
           <section className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-100">
-            <table className="w-full text-start text-sm">
+            <div className="overflow-x-auto"><table className="w-full min-w-[560px] text-start text-sm">
               <thead className="bg-stone-50 text-stone-500">
                 <tr>
                   <th className="p-3 text-start">فاتورة</th>
@@ -105,7 +105,7 @@ export default function AccountsPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </table></div>
           </section>
         </>
       )}

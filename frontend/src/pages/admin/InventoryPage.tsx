@@ -99,7 +99,7 @@ export default function InventoryPage() {
     <div className="space-y-8">
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header>
-        <h1 className="flex items-center gap-2 text-3xl font-extrabold tracking-tight text-stone-900">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">
           <Boxes className="text-amber-600" /> المخزون
         </h1>
         <p className="mt-1 text-stone-500">كميات المكونات، الاستلام، الهالك، وتنبيه قرب النفاد.</p>
@@ -167,7 +167,7 @@ export default function InventoryPage() {
                     {ingredient.stockQty ?? 0} {unitLabels[ingredient.unit ?? "piece"]}
                   </span>
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-2 text-sm">
+                <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 text-sm">
                   <label>
                     <span className="mb-1 block font-semibold text-stone-600">الوحدة</span>
                     <select value={ingredient.unit ?? "piece"} className={`${inputClass} w-full`}

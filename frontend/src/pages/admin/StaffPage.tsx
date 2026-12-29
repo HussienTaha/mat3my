@@ -89,7 +89,7 @@ setUsers(await usersService.list());
         <EmptyState message="مفيش موظفين لسه، ضيف أول موظف." />
       ) : (
         <div className="overflow-x-auto rounded-2xl bg-white shadow-sm">
-          <table className="w-full min-w-[560px] text-right text-sm">
+          <div className="overflow-x-auto"><table className="w-full min-w-[560px] min-w-[560px] text-right text-sm">
             <thead className="border-b border-stone-200 text-stone-500">
               <tr>
                 <th className="px-4 py-3 font-medium">الموظف</th>
@@ -120,7 +120,7 @@ setUsers(await usersService.list());
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         </div>
       )}
     </div>

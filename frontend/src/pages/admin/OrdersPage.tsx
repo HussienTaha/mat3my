@@ -82,7 +82,7 @@ export default function OrdersPage() {
     <div className="space-y-8">
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <header>
-        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">الأوردرات</h1>
+        <h1 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">الأوردرات</h1>
         <p className="mt-1 text-stone-500">أوردرات اليوم اللي تختاره بتعديلاتها، وحرك الحالة خطوة خطوة.</p>
         <label className="mt-4 flex w-fit items-center gap-2 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-stone-100">
           <CalendarDays size={18} className="text-amber-600" />
