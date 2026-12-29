@@ -12,8 +12,8 @@ export const menuService = {
   async createCategory(name: string): Promise<Category> {
     return (await api.post("/menu/categories", { name })).data.data;
   },
-  async listItems(): Promise<MenuItem[]> {
-    return (await api.get("/menu/items")).data.data;
+  async listItems(includeArchived = false): Promise<MenuItem[]> {
+    return (await api.get(`/menu/items${includeArchived ? "?all=true" : ""}`)).data.data;
   },
   async createItem(input: { categoryId: number; name: string; description?: string; priceCents: number }): Promise<MenuItem> {
     return (await api.post("/menu/items", input)).data.data;
@@ -23,6 +23,9 @@ export const menuService = {
   },
   async archiveItem(id: number): Promise<MenuItem> {
     return (await api.patch(`/menu/items/${id}`, { isArchived: true })).data.data;
+  },
+  async restoreItem(id: number): Promise<MenuItem> {
+    return (await api.patch(`/menu/items/${id}`, { isArchived: false })).data.data;
   },
   async listIngredients(): Promise<Ingredient[]> {
     return (await api.get("/menu/ingredients")).data.data;

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, Layers, Plus, Salad, UtensilsCrossed } from "lucide-react";
+import { Archive, ArchiveRestore, Layers, Plus, Salad, UtensilsCrossed } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
@@ -24,7 +24,7 @@ export default function MenuPage() {
     setLoading(true);
     try {
       const [cats, menuItems, ings] = await Promise.all([
-        menuService.listCategories(), menuService.listItems(), menuService.listIngredients(),
+        menuService.listCategories(), menuService.listItems(true), menuService.listIngredients(),
       ]);
       setCategories(cats);
       setItems(menuItems);
@@ -68,6 +68,10 @@ export default function MenuPage() {
     try { await menuService.archiveItem(item.id); await load(); }
     catch (err) { setError(apiErrorMessage(err)); }
   }
+  async function restoreItem(item: MenuItem) {
+    try { await menuService.restoreItem(item.id); await load(); }
+    catch (err) { setError(apiErrorMessage(err)); }
+  }
   function openIngredients(item: MenuItem) {
     setEditing(item);
     const initial: Record<number, { isDefault: boolean; extraPrice: string }> = {};
@@ -101,7 +105,7 @@ export default function MenuPage() {
         <dl className="flex gap-2">
           {[
             { label: "تصنيف", value: categories.length, Icon: Layers },
-            { label: "صنف", value: items.length, Icon: UtensilsCrossed },
+            { label: "صنف", value: items.filter((i) => !i.isArchived).length, Icon: UtensilsCrossed },
             { label: "مكون", value: ingredients.length, Icon: Salad },
           ].map(({ label, value, Icon }) => (
             <div key={label} className="flex items-center gap-2.5 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-stone-100">
@@ -181,11 +185,11 @@ export default function MenuPage() {
             <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-stone-900">
               {cat.name}
               <span className="rounded-full bg-stone-200/70 px-2 py-0.5 text-xs font-bold text-stone-600">
-                {items.filter((i) => i.categoryId === cat.id).length}
+                {items.filter((i) => i.categoryId === cat.id && !i.isArchived).length}
               </span>
             </h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {items.filter((i) => i.categoryId === cat.id).map((item) => (
+              {items.filter((i) => i.categoryId === cat.id && !i.isArchived).map((item) => (
                 <article key={item.id}
                   className={`group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:shadow-md ${item.isAvailable ? "" : "opacity-60"}`}>
                   <div className="flex items-start justify-between gap-2">
@@ -222,7 +226,7 @@ export default function MenuPage() {
                   </div>
                 </article>
               ))}
-              {items.filter((i) => i.categoryId === cat.id).length === 0 && (
+              {items.filter((i) => i.categoryId === cat.id && !i.isArchived).length === 0 && (
                 <p className="rounded-3xl border-2 border-dashed border-stone-200 p-6 text-center text-sm text-stone-400 sm:col-span-2 lg:col-span-3">مفيش أصناف في التصنيف ده لسه، ضيف أول صنف من فوق.</p>
               )}
             </div>
@@ -232,6 +236,29 @@ export default function MenuPage() {
           <EmptyState message="ابدأ بإضافة أول تصنيف، وبعدين الأصناف والمكونات." />
         )}
       </section>
+
+      {items.some((i) => i.isArchived) && (
+        <section className="rounded-3xl bg-stone-100/70 p-5 ring-1 ring-stone-200/60">
+          <h2 className="mb-3 flex items-center gap-2 font-extrabold text-stone-700">
+            <Archive size={18} /> الأرشيف
+            <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-bold text-stone-600">
+              {items.filter((i) => i.isArchived).length}
+            </span>
+          </h2>
+          <ul className="space-y-2">
+            {items.filter((i) => i.isArchived).map((item) => (
+              <li key={item.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-sm">
+                <span className="font-bold text-stone-700">{item.name}</span>
+                <span className="text-sm text-stone-500">{egp(item.priceCents)}</span>
+                <button onClick={() => restoreItem(item)}
+                  className="ms-auto flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-800 transition hover:bg-green-200 active:scale-95">
+                  <ArchiveRestore size={14} /> استرجاع
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {editing && (
         <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
