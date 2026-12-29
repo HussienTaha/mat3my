@@ -227,6 +227,7 @@ model OrderItemModifier {
 
 model Setting {
   id             Int @id @default(1)
+  restaurantName String @default("مطعمي") @map("restaurant_name")
   taxPercent     Int @default(14) @map("tax_percent")
   servicePercent Int @default(12) @map("service_percent")
 

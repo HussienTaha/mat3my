@@ -18,6 +18,7 @@ const CashierPage = lazy(() => import("./pages/admin/CashierPage"));
 const AccountsPage = lazy(() => import("./pages/admin/AccountsPage"));
 const InventoryPage = lazy(() => import("./pages/admin/InventoryPage"));
 const ReportsPage = lazy(() => import("./pages/admin/ReportsPage"));
+const SettingsPage = lazy(() => import("./pages/admin/SettingsPage"));
 const CustomerTablePage = lazy(() => import("./pages/public/CustomerTablePage"));
 
 function FullSpinner() {
@@ -56,6 +57,7 @@ export default function App() {
                 <Route path="accounts" element={<Protected roles={["ADMIN", "MANAGER"]}><AccountsPage /></Protected>} />
                 <Route path="inventory" element={<Protected roles={["ADMIN", "MANAGER"]}><InventoryPage /></Protected>} />
                 <Route path="reports" element={<Protected roles={["ADMIN", "MANAGER"]}><ReportsPage /></Protected>} />
+                <Route path="settings" element={<Protected roles={["ADMIN", "MANAGER"]}><SettingsPage /></Protected>} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { prisma } from "../../DB/prisma.js";
 import { tableRepository } from "../../DB/repositories/table.repository.js";
 import { AppError } from "../../utils/AppError.js";
 
@@ -52,6 +53,10 @@ export const tablesService = {
     if (!table) throw new AppError(404, "Table not found");
     const session = table.sessions[0];
     if (!session) throw new AppError(409, "Table has no open session");
+    const unpaid = await prisma.order.count({
+      where: { sessionId: session.id, status: { notIn: ["CANCELLED", "COMPLETED"] } },
+    });
+    if (unpaid > 0) throw new AppError(409, "Table has unpaid orders, pay from cashier first");
     await tableRepository.closeSession(session.id, id);
     return present((await tableRepository.findById(id))!);
   },

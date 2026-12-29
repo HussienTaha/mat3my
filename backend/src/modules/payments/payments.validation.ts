@@ -12,6 +12,7 @@ export const paySessionSchema = z.object({
 export const openShiftSchema = z.object({ openingCashCents: z.number().int().min(0) });
 export const closeShiftSchema = z.object({ countedCashCents: z.number().int().min(0) });
 export const settingsSchema = z.object({
+  restaurantName: z.string().trim().min(1).max(80).optional(),
   taxPercent: z.number().int().min(0).max(100),
   servicePercent: z.number().int().min(0).max(100),
 });
