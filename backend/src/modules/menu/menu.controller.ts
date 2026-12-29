@@ -33,7 +33,12 @@ menuRouter.patch("/categories/:id", managers, async (req: AuthRequest, res: Resp
 
 // Items — cashier may only toggle availability; everything else is manager work.
 menuRouter.get("/items", async (req: AuthRequest, res: Response, next) => {
-  try { res.json({ success: true, data: await menuService.listItems(all(req)) }); } catch (e) { next(e); }
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 9));
+    const result = await menuService.listItems(all(req), page, limit);
+    res.json({ success: true, data: result.items, pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages } });
+  } catch (e) { next(e); }
 });
 menuRouter.post("/items", managers, async (req: AuthRequest, res: Response, next) => {
   try { res.status(201).json({ success: true, data: await menuService.createItem(req.user!, createItemSchema.parse(req.body)) }); } catch (e) { next(e); }
@@ -53,7 +58,7 @@ menuRouter.patch("/items/:id", async (req: AuthRequest, res: Response, next) => 
   } catch (e) { next(e); }
 });
 menuRouter.delete("/items/:id", managers, async (req: AuthRequest, res: Response, next) => {
-  try { ok(res, await menuService.deleteArchivedItem(Number(req.params.id))); } catch (e) { next(e); }
+  try { res.json({ success: true, data: await menuService.deleteArchivedItem(idParam(req)) }); } catch (e) { next(e); }
 });
 
 menuRouter.put("/items/:id/ingredients", managers, async (req: AuthRequest, res: Response, next) => {

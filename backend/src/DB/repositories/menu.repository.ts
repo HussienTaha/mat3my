@@ -28,12 +28,19 @@ export const menuRepository = {
     return prisma.menuItem.count({ where: { categoryId, isArchived: false } });
   },
 
-  listItems(includeArchived = false) {
-    return prisma.menuItem.findMany({
-      where: includeArchived ? {} : { isArchived: false },
-      include: itemInclude,
-      orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
-    });
+  async listItems(includeArchived = false, page = 1, limit = 9) {
+    const where = includeArchived ? {} : { isArchived: false };
+    const [items, total] = await prisma.$transaction([
+      prisma.menuItem.findMany({
+        where,
+        include: itemInclude,
+        orderBy: [{ category: { sortOrder: "asc" } }, { sortOrder: "asc" }, { name: "asc" }],
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.menuItem.count({ where }),
+    ]);
+    return { items, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
   },
   findItem(id: number) {
     return prisma.menuItem.findUnique({ where: { id }, include: itemInclude });

@@ -28,7 +28,7 @@ export const menuService = {
     try { return await menuRepository.updateCategory(id, dto); } catch (e) { conflict(e); }
   },
 
-  listItems: (all: boolean) => menuRepository.listItems(all),
+  listItems: (all: boolean, page: number, limit: number) => menuRepository.listItems(all, page, limit),
   async createItem(actor: AuthUser, dto: CreateItemDto) {
     try {
       const item = await menuRepository.createItem(dto);

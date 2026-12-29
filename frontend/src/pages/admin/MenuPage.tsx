@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, ArchiveRestore, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Layers, Pencil, Plus, Salad, Trash2, UtensilsCrossed, X } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
@@ -11,6 +11,9 @@ const labelClass = "mb-1.5 block text-sm font-semibold text-stone-700";
 export default function MenuPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [items, setItems] = useState<MenuItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalItems, setTotalItems] = useState(0);
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastData[]>([]);
@@ -29,18 +32,20 @@ export default function MenuPage() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const [cats, menuItems, ings] = await Promise.all([
-        menuService.listCategories(), menuService.listItems(true), menuService.listIngredients(),
+      const [cats, paged, ings] = await Promise.all([
+        menuService.listCategories(), menuService.listItems(true, page), menuService.listIngredients(),
       ]);
       setCategories(cats);
-      setItems(menuItems);
+      setItems(paged.items);
+      setTotalPages(paged.totalPages);
+      setTotalItems(paged.total);
       setIngredients(ings);
       if (!itemForm.categoryId && cats[0]) {
         setItemForm((f) => ({ ...f, categoryId: cats[0].id }));
       }
     } catch (err) { setError(apiErrorMessage(err)); }
     finally { setLoading(false); }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [page]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { load(); }, [load]);
 
@@ -145,7 +150,7 @@ export default function MenuPage() {
         <dl className="flex gap-2">
           {[
             { label: "تصنيف", value: categories.length, Icon: Layers },
-            { label: "صنف", value: items.filter((i) => !i.isArchived).length, Icon: UtensilsCrossed },
+            { label: "صنف", value: totalItems, Icon: UtensilsCrossed },
             { label: "مكون", value: ingredients.length, Icon: Salad },
           ].map(({ label, value, Icon }) => (
             <div key={label} className="flex items-center gap-2.5 rounded-2xl bg-white px-4 py-2.5 shadow-sm ring-1 ring-stone-100">
@@ -290,6 +295,26 @@ export default function MenuPage() {
           <EmptyState message="ابدأ بإضافة أول تصنيف، وبعدين الأصناف والمكونات." />
         )}
       </section>
+
+      {totalPages > 1 && (
+        <nav className="flex items-center justify-center gap-2" aria-label="صفحات الأصناف">
+          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
+            <ChevronRight size={16} /> السابق
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button key={n} onClick={() => setPage(n)} aria-current={n === page ? "page" : undefined}
+              className={`h-10 w-10 rounded-full text-sm font-extrabold shadow-sm ring-1 transition ${
+                n === page ? "bg-amber-500 text-stone-950 ring-amber-500" : "bg-white text-stone-700 ring-stone-100 hover:bg-amber-50"}`}>
+              {n}
+            </button>
+          ))}
+          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
+            التالي <ChevronLeft size={16} />
+          </button>
+        </nav>
+      )}
 
       {items.some((i) => i.isArchived) && (
         <section className="rounded-3xl bg-stone-100/70 p-5 ring-1 ring-stone-200/60">
