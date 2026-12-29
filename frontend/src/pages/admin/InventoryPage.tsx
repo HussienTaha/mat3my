@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, ChevronLeft, ChevronRight, History, Search, TriangleAlert } from "lucide-react";
+import { Boxes, ChevronLeft, ChevronRight, History, Plus, Search, TriangleAlert } from "lucide-react";
 import { api, apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { egp, type Ingredient } from "../../types/menu";
@@ -15,6 +15,9 @@ export default function InventoryPage() {
   const [amounts, setAmounts] = useState<Record<number, string>>({});
   const [search, setSearch] = useState("");
   const [lowOnly, setLowOnly] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [newUnit, setNewUnit] = useState("piece");
+  const [newQty, setNewQty] = useState("");
   const [movements, setMovements] = useState<{ id: number; ingredientId: number; deltaQty: number; reason: string; orderId: number | null; createdAt: string }[]>([]);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
@@ -43,6 +46,19 @@ export default function InventoryPage() {
     try {
       await api.post(`/inventory/${ingredient.id}/adjust`, { deltaQty: sign * qty, reason });
       toast("success", reason === "RECEIVE" ? "الكمية اتضافت للمخزون" : "الهالك اتسجل");
+      await load();
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+  }
+
+  async function addIngredient() {
+    if (newName.trim().length < 2) { toast("error", "اكتب اسم المكون"); return; }
+    try {
+      const created = (await api.post("/menu/ingredients", { name: newName.trim() })).data.data;
+      await api.patch(`/inventory/${created.id}`, { unit: newUnit });
+      const qty = Math.round(Number(newQty) || 0);
+      if (qty > 0) await api.post(`/inventory/${created.id}/adjust`, { deltaQty: qty, reason: "RECEIVE" });
+      setNewName(""); setNewQty("");
+      toast("success", "المكون اتضاف للمخزون");
       await load();
     } catch (err) { toast("error", apiErrorMessage(err)); }
   }
@@ -89,6 +105,25 @@ export default function InventoryPage() {
             placeholder="دور على مكون" className="w-full bg-transparent py-4 font-bold text-stone-900 outline-none" />
         </label>
       </section>
+      <section className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+        <h2 className="font-extrabold text-stone-900">إضافة مكون للمخزون</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <input value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="اسم المكون، زي لحمة"
+            className={`${inputClass} min-w-44 flex-1`} />
+          <select value={newUnit} onChange={(e) => setNewUnit(e.target.value)} aria-label="الوحدة" className={inputClass}>
+            <option value="gram">جرام</option>
+            <option value="ml">مللي</option>
+            <option value="piece">قطعة</option>
+          </select>
+          <input type="number" min="0" dir="ltr" value={newQty} onChange={(e) => setNewQty(e.target.value)}
+            placeholder="الكمية الأولية" aria-label="الكمية الأولية" className={`${inputClass} w-36 text-left`} />
+          <button onClick={addIngredient}
+            className="flex items-center gap-1 rounded-xl bg-stone-950 px-5 py-2 font-bold text-white transition hover:bg-stone-800">
+            <Plus size={17} /> ضيف
+          </button>
+        </div>
+      </section>
+
       <button onClick={() => setLowOnly(!lowOnly)}
         className={`rounded-full px-4 py-2 text-sm font-bold transition ${lowOnly ? "bg-red-600 text-white" : "bg-white text-stone-700 shadow-sm ring-1 ring-stone-100"}`}>
         اللي قرب يخلص بس
@@ -100,7 +135,7 @@ export default function InventoryPage() {
       )}
 
       {ingredients.length === 0 ? (
-        <EmptyState message="مفيش مكونات لسه، ضيفها من صفحة المنيو." />
+        <EmptyState message="مفيش مكونات لسه، ضيف أول مكون من الفورم اللي فوق." />
       ) : (
         <section className="grid gap-4 md:grid-cols-2">
           {visible.map((ingredient) => {
