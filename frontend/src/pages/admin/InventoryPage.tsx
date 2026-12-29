@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Boxes, ChevronLeft, ChevronRight, History, Plus, Search, TriangleAlert } from "lucide-react";
 import { api, apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
-import { egp, type Ingredient } from "../../types/menu";
+import { egp, type Ingredient, type MenuItem } from "../../types/menu";
 
 const unitLabels: Record<string, string> = { gram: "جرام", ml: "مللي", piece: "قطعة" };
 const inputClass = "rounded-xl border border-stone-200 bg-stone-50 px-3 py-2 outline-none transition focus:border-amber-500 focus:bg-white";
@@ -18,6 +18,9 @@ export default function InventoryPage() {
   const [newName, setNewName] = useState("");
   const [newUnit, setNewUnit] = useState("piece");
   const [newQty, setNewQty] = useState("");
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [openLinks, setOpenLinks] = useState<number | null>(null);
+  const [linkQty, setLinkQty] = useState<Record<string, string>>({});
   const [movements, setMovements] = useState<{ id: number; ingredientId: number; deltaQty: number; reason: string; orderId: number | null; createdAt: string }[]>([]);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
@@ -27,13 +30,15 @@ export default function InventoryPage() {
 
   const load = useCallback(async () => {
     try {
-      const [res, moves] = await Promise.all([
+      const [res, moves, menuItems] = await Promise.all([
         api.get("/inventory", { params: { page, search: search || undefined } }),
         api.get("/inventory/movements", { params: { page: 1, limit: 10 } }),
+        api.get("/menu/items", { params: { page: 1, limit: 50 } }),
       ]);
       setIngredients(res.data.data);
       setTotalPages(res.data.pagination.totalPages);
       setMovements(moves.data.data);
+      setItems(menuItems.data.data);
     } catch (err) { toast("error", apiErrorMessage(err)); }
     finally { setLoading(false); }
   }, [page, search, toast]);
@@ -59,6 +64,20 @@ export default function InventoryPage() {
       if (qty > 0) await api.post(`/inventory/${created.id}/adjust`, { deltaQty: qty, reason: "RECEIVE" });
       setNewName(""); setNewQty("");
       toast("success", "المكون اتضاف للمخزون");
+      await load();
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+  }
+
+  async function toggleLink(ingredient: Ingredient, item: MenuItem, checked: boolean) {
+    const qty = Math.max(1, Math.round(Number(linkQty[`${ingredient.id}-${item.id}`]) || 1));
+    const existing = item.ingredients.map((l) => ({
+      ingredientId: l.ingredientId, isDefault: l.isDefault, isRemovable: l.isRemovable,
+      extraPriceCents: l.extraPriceCents, recipeQty: l.recipeQty ?? 1,
+    })).filter((l) => l.ingredientId !== ingredient.id);
+    if (checked) existing.push({ ingredientId: ingredient.id, isDefault: true, isRemovable: true, extraPriceCents: 0, recipeQty: qty });
+    try {
+      await api.put(`/menu/items/${item.id}/ingredients`, { ingredients: existing });
+      toast("success", checked ? `اتربط بـ${item.name}` : `اتفك من ${item.name}`);
       await load();
     } catch (err) { toast("error", apiErrorMessage(err)); }
   }
@@ -180,6 +199,35 @@ export default function InventoryPage() {
                   <button onClick={() => adjust(ingredient, -1, "WASTE")}
                     className="flex-1 rounded-xl bg-red-50 py-2 font-bold text-red-600 transition hover:bg-red-100">هالك</button>
                 </div>
+                <button onClick={() => setOpenLinks(openLinks === ingredient.id ? null : ingredient.id)}
+                  className="mt-3 w-full rounded-xl bg-stone-100 py-2 text-sm font-bold text-stone-700 transition hover:bg-amber-100">
+                  مربوط بأنهي أصناف؟ ({items.filter((i) => i.ingredients.some((l) => l.ingredientId === ingredient.id)).length})
+                </button>
+                {openLinks === ingredient.id && (
+                  <div className="mt-2 space-y-1.5">
+                    {items.map((item) => {
+                      const link = item.ingredients.find((l) => l.ingredientId === ingredient.id);
+                      return (
+                        <div key={item.id} className="flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-3 py-2 text-sm">
+                          <label className="flex items-center gap-2 font-bold text-stone-800">
+                            <input type="checkbox" checked={Boolean(link)}
+                              onChange={(e) => toggleLink(ingredient, item, e.target.checked)}
+                              className="h-4 w-4 accent-amber-500" />
+                            {item.name}
+                          </label>
+                          {link ? (
+                            <span className="text-stone-500">بيستهلك {link.recipeQty ?? 1} {unitLabels[ingredient.unit ?? "piece"]}</span>
+                          ) : (
+                            <input type="number" min="1" dir="ltr" placeholder="الكمية" aria-label="كمية الوصفة"
+                              value={linkQty[`${ingredient.id}-${item.id}`] ?? ""}
+                              onChange={(e) => setLinkQty({ ...linkQty, [`${ingredient.id}-${item.id}`]: e.target.value })}
+                              className="w-24 rounded-lg border border-stone-200 bg-white px-2 py-1 text-left" />
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </article>
             );
           })}

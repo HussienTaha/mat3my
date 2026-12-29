@@ -422,6 +422,7 @@ export default function MenuPage() {
                           <option value="default">افتراضي قابل للإزالة</option>
                           <option value="extra">إضافة مدفوعة</option>
                         </select>
+                        <span className="text-xs font-bold text-stone-500">بيستهلك</span>
                         <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الوصفة"
                           onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
                           className="w-20 rounded-lg border border-stone-200 px-2 py-1 text-left text-sm" />
