@@ -17,7 +17,7 @@ export async function getSettings(_req: AuthRequest, res: Response) {
 }
 export async function updateSettings(req: AuthRequest, res: Response) {
   const dto = settingsSchema.parse(req.body);
-  res.json({ success: true, data: await paymentsService.updateSettings(dto.taxPercent, dto.servicePercent) });
+  res.json({ success: true, data: await paymentsService.updateSettings(dto) });
 }
 export async function tableBill(req: AuthRequest, res: Response) {
   res.json({ success: true, data: await paymentsService.bill(idParam(req)) });
@@ -55,4 +55,14 @@ export async function dailyAccounts(req: AuthRequest, res: Response) {
   const date = typeof req.query.date === "string" ? req.query.date : new Date().toISOString().slice(0, 10);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new AppError(400, "Invalid date");
   res.json({ success: true, data: await paymentsService.dailyAccounts(date) });
+}
+
+export async function uploadLogo(req: AuthRequest, res: Response) {
+  if (!req.file) throw new AppError(400, "No image uploaded");
+  const settings = await paymentsService.settings();
+  const updated = await paymentsService.updateSettings({
+    taxPercent: settings.taxPercent, servicePercent: settings.servicePercent,
+    logoUrl: `/uploads/${req.file.filename}`,
+  });
+  res.json({ success: true, data: updated });
 }

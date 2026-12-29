@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { authenticate, authorize } from "../../middleware/auth.js";
 import { asyncHandler } from "../../utils/asyncHandler.js";
+import { uploadItemImage } from "../../middleware/upload.js";
 import * as paymentsController from "./payments.controller.js";
 
 export const paymentsRouter = Router();
@@ -10,6 +11,7 @@ const managers = authorize("ADMIN", "MANAGER");
 
 paymentsRouter.get("/settings", cashierUp, asyncHandler(paymentsController.getSettings));
 paymentsRouter.patch("/settings", managers, asyncHandler(paymentsController.updateSettings));
+paymentsRouter.post("/settings/logo", managers, uploadItemImage, asyncHandler(paymentsController.uploadLogo));
 paymentsRouter.get("/tables/:id/bill", cashierUp, asyncHandler(paymentsController.tableBill));
 paymentsRouter.post("/tables/:id/pay", cashierUp, asyncHandler(paymentsController.payTable));
 paymentsRouter.get("/invoices", cashierUp, asyncHandler(paymentsController.listInvoices));

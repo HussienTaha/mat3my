@@ -4,11 +4,11 @@ export const paymentRepository = {
   settings() {
     return prisma.setting.upsert({ where: { id: 1 }, create: { id: 1 }, update: {} });
   },
-  updateSettings(taxPercent: number, servicePercent: number) {
+  updateSettings(data: { taxPercent: number; servicePercent: number; restaurantName?: string; logoUrl?: string }) {
     return prisma.setting.upsert({
       where: { id: 1 },
-      create: { id: 1, taxPercent, servicePercent },
-      update: { taxPercent, servicePercent },
+      create: { id: 1, ...data },
+      update: data,
     });
   },
   openShiftFor(cashierId: number) {

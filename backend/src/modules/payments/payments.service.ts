@@ -21,8 +21,8 @@ export function computeBill(subtotalCents: number, discountPercent: number, taxP
 
 export const paymentsService = {
   settings: () => paymentRepository.settings(),
-  updateSettings: (taxPercent: number, servicePercent: number) =>
-    paymentRepository.updateSettings(taxPercent, servicePercent),
+  updateSettings: (data: { taxPercent: number; servicePercent: number; restaurantName?: string; logoUrl?: string }) =>
+    paymentRepository.updateSettings(data),
   listInvoices: (page: number, limit: number) => paymentRepository.listInvoices(page, limit),
 
   async bill(tableId: number) {

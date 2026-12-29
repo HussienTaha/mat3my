@@ -1,4 +1,6 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { api } from "../../api/client";
 import { Armchair, ChefHat, LayoutDashboard, LogOut, ReceiptText, UtensilsCrossed, Users, Wallet, Calculator, Boxes, BarChart3, Settings } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { canSee, roleLabels } from "../../types/auth";
@@ -7,6 +9,12 @@ export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const manager = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
+  useEffect(() => {
+    api.get("/payments/settings").then((res) => {
+      setBrand({ name: res.data.data.restaurantName ?? "مطعمي", logoUrl: res.data.data.logoUrl ?? null });
+    }).catch(() => {});
+  }, []);
   const show = (permission: string, roleAllowed: boolean) => canSee(user, permission, roleAllowed);
 
   async function onLogout() {
@@ -21,11 +29,15 @@ export default function DashboardLayout() {
     <div className="min-h-screen overflow-x-hidden bg-stone-100 md:flex">
       <aside className="bg-stone-950 p-4 text-stone-50 md:sticky md:top-0 md:min-h-screen md:w-64 md:shrink-0">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-stone-950">
-            <ChefHat size={24} />
-          </div>
+          {brand.logoUrl ? (
+            <img src={brand.logoUrl} alt="لوجو المطعم" className="h-11 w-11 rounded-xl object-cover" />
+          ) : (
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500 text-stone-950">
+              <ChefHat size={24} />
+            </div>
+          )}
           <div>
-            <p className="font-bold leading-tight">مطعمي</p>
+            <p className="font-bold leading-tight">{brand.name}</p>
             <p className="text-xs text-stone-400">{user?.name} · {user ? roleLabels[user.role] : ""}</p>
           </div>
         </div>
