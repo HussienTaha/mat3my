@@ -46,15 +46,12 @@ export const orderRepository = {
     }[];
   }) {
     return prisma.$transaction(async (tx) => {
+      // Stock is tracking-only: deduct even if it goes negative, never block an order.
       for (const d of data.deductions ?? []) {
-        const updated = await tx.ingredient.updateMany({
-          where: { id: d.ingredientId, stockQty: { gte: d.qty } },
+        await tx.ingredient.update({
+          where: { id: d.ingredientId },
           data: { stockQty: { decrement: d.qty } },
         });
-        if (updated.count === 0) {
-          const ingredient = await tx.ingredient.findUnique({ where: { id: d.ingredientId } });
-          throw new Error(`OUT_OF_STOCK:${ingredient?.name ?? d.ingredientId}`);
-        }
       }
       const order = await tx.order.create({
         data: {
