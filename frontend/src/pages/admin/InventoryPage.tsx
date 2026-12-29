@@ -48,8 +48,10 @@ export default function InventoryPage() {
   async function adjust(ingredient: Ingredient, sign: 1 | -1, reason: "RECEIVE" | "WASTE") {
     const qty = Math.round(Number(amounts[ingredient.id]) || 0);
     if (qty <= 0) { toast("error", "اكتب الكمية الأول"); return; }
+    if (qty > 1000000) { toast("error", "الكمية كبيرة أوي، أقصى حاجة مليون"); return; }
     try {
       await api.post(`/inventory/${ingredient.id}/adjust`, { deltaQty: sign * qty, reason });
+      setAmounts({ ...amounts, [ingredient.id]: "" });
       toast("success", reason === "RECEIVE" ? "الكمية اتضافت للمخزون" : "الهالك اتسجل");
       await load();
     } catch (err) { toast("error", apiErrorMessage(err)); }
