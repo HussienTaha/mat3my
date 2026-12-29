@@ -4,6 +4,7 @@ import DashboardLayout from "./components/layout/DashboardLayout";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import DashboardPage from "./pages/admin/DashboardPage";
 import StaffPage from "./pages/admin/StaffPage";
+import MenuPage from "./pages/admin/MenuPage";
 import LoginPage from "./pages/public/LoginPage";
 import type { ReactNode } from "react";
 
@@ -28,6 +29,7 @@ export default function App() {
           <Route element={<Protected><DashboardLayout /></Protected>}>
             <Route index element={<DashboardPage />} />
             <Route path="staff" element={<StaffPage />} />
+            <Route path="menu" element={<MenuPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

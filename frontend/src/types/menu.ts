@@ -1,0 +1,15 @@
+export interface Category { id: number; name: string; sortOrder: number; isArchived: boolean }
+export interface Ingredient { id: number; name: string; isArchived: boolean }
+export interface ItemIngredient {
+  id: number; ingredientId: number; isDefault: boolean;
+  isRemovable: boolean; extraPriceCents: number;
+  ingredient: { id: number; name: string };
+}
+export interface MenuItem {
+  id: number; categoryId: number; name: string; description: string | null;
+  priceCents: number; imageUrl: string | null; isAvailable: boolean;
+  isArchived: boolean; sortOrder: number;
+  category: { id: number; name: string };
+  ingredients: ItemIngredient[];
+}
+export const egp = (cents: number) => `${(cents / 100).toFixed(2)} ج.م`;

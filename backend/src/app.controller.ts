@@ -7,6 +7,7 @@ import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { healthRouter } from "./modules/health/health.controller.js";
 import { authRouter } from "./modules/auth/auth.controller.js";
 import { usersRouter } from "./modules/users/users.controller.js";
+import { menuRouter } from "./modules/menu/menu.controller.js";
 
 export function createApp(): Express {
   const app = express();
@@ -19,6 +20,7 @@ export function createApp(): Express {
   app.use(healthRouter);
   app.use("/api/auth", authRouter); // Sprint 1
   app.use("/api/users", usersRouter); // Sprint 1
+  app.use("/api/menu", menuRouter); // Sprint 2
 
   app.use(notFound);
   app.use(errorHandler);

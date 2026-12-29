@@ -63,3 +63,64 @@ model AuditLog {
   @@index([entity, entityId])
   @@map("audit_logs")
 }
+
+// Sprint 2: menu
+model Category {
+  id         Int        @id @default(autoincrement())
+  name       String     @unique
+  sortOrder  Int        @default(0) @map("sort_order")
+  isArchived Boolean    @default(false) @map("is_archived")
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  items      MenuItem[]
+
+  @@map("categories")
+}
+
+model MenuItem {
+  id           Int                  @id @default(autoincrement())
+  categoryId   Int                  @map("category_id")
+  name         String
+  description  String?
+  priceCents   Int                  @map("price_cents")
+  imageUrl     String?              @map("image_url")
+  isAvailable  Boolean              @default(true) @map("is_available")
+  isArchived   Boolean              @default(false) @map("is_archived")
+  sortOrder    Int                  @default(0) @map("sort_order")
+  createdAt    DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  category     Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  ingredients  MenuItemIngredient[]
+
+  @@index([categoryId])
+  @@map("menu_items")
+}
+
+model Ingredient {
+  id         Int                  @id @default(autoincrement())
+  name       String               @unique
+  isArchived Boolean              @default(false) @map("is_archived")
+  createdAt  DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  menuItems  MenuItemIngredient[]
+
+  @@map("ingredients")
+}
+
+// Link between an item and an ingredient:
+// isDefault=true  -> comes with the item, customer may remove it (no discount)
+// isDefault=false -> paid extra the customer may add for extraPriceCents
+model MenuItemIngredient {
+  id              Int        @id @default(autoincrement())
+  menuItemId      Int        @map("menu_item_id")
+  ingredientId    Int        @map("ingredient_id")
+  isDefault       Boolean    @default(true) @map("is_default")
+  isRemovable     Boolean    @default(true) @map("is_removable")
+  extraPriceCents Int        @default(0) @map("extra_price_cents")
+  menuItem        MenuItem   @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  ingredient      Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@unique([menuItemId, ingredientId])
+  @@index([ingredientId])
+  @@map("menu_item_ingredients")
+}
