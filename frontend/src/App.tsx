@@ -11,6 +11,8 @@ const LoginPage = lazy(() => import("./pages/public/LoginPage"));
 const DashboardPage = lazy(() => import("./pages/admin/DashboardPage"));
 const StaffPage = lazy(() => import("./pages/admin/StaffPage"));
 const MenuPage = lazy(() => import("./pages/admin/MenuPage"));
+const TablesPage = lazy(() => import("./pages/admin/TablesPage"));
+const CustomerTablePage = lazy(() => import("./pages/public/CustomerTablePage"));
 
 function FullSpinner() {
   return (
@@ -36,10 +38,12 @@ export default function App() {
           <Suspense fallback={<FullSpinner />}>
             <Routes>
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/t/:token" element={<CustomerTablePage />} />
               <Route element={<Protected><DashboardLayout /></Protected>}>
                 <Route index element={<DashboardPage />} />
                 <Route path="staff" element={<Protected roles={["ADMIN", "MANAGER"]}><StaffPage /></Protected>} />
                 <Route path="menu" element={<Protected roles={["ADMIN", "MANAGER"]}><MenuPage /></Protected>} />
+                <Route path="tables" element={<Protected roles={["ADMIN", "MANAGER", "CASHIER", "WAITER"]}><TablesPage /></Protected>} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

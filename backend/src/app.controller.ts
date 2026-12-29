@@ -8,6 +8,7 @@ import { healthRouter } from "./modules/health/health.controller.js";
 import { authRouter } from "./modules/auth/auth.controller.js";
 import { usersRouter } from "./modules/users/users.controller.js";
 import { menuRouter } from "./modules/menu/menu.controller.js";
+import { publicTablesRouter, tablesRouter } from "./modules/tables/tables.controller.js";
 
 export function createApp(): Express {
   const app = express();
@@ -21,6 +22,8 @@ export function createApp(): Express {
   app.use("/api/auth", authRouter); // Sprint 1
   app.use("/api/users", usersRouter); // Sprint 1
   app.use("/api/menu", menuRouter); // Sprint 2
+  app.use("/api/tables", tablesRouter); // Sprint 3
+  app.use("/api/public/tables", publicTablesRouter); // Sprint 3 customer QR
 
   app.use(notFound);
   app.use(errorHandler);

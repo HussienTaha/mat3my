@@ -124,3 +124,37 @@ model MenuItemIngredient {
   @@index([ingredientId])
   @@map("menu_item_ingredients")
 }
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  OUT_OF_SERVICE
+}
+
+model RestaurantTable {
+  id         Int           @id @default(autoincrement())
+  number     Int           @unique
+  name       String?
+  capacity   Int           @default(4)
+  status     TableStatus   @default(AVAILABLE)
+  qrToken    String        @unique @map("qr_token")
+  isArchived Boolean       @default(false) @map("is_archived")
+  sessions   TableSession[]
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt  DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("restaurant_tables")
+}
+
+model TableSession {
+  id         Int             @id @default(autoincrement())
+  tableId    Int             @map("table_id")
+  table      RestaurantTable @relation(fields: [tableId], references: [id])
+  openedById Int?            @map("opened_by_id")
+  openedAt   DateTime        @default(now()) @map("opened_at") @db.Timestamptz
+  closedAt   DateTime?       @map("closed_at") @db.Timestamptz
+
+  @@index([tableId, closedAt])
+  @@map("table_sessions")
+}
