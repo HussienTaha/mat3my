@@ -5,12 +5,19 @@ const sessionInclude = {
 };
 
 export const tableRepository = {
-  list(includeArchived = false) {
-    return prisma.restaurantTable.findMany({
-      where: includeArchived ? {} : { isArchived: false },
-      include: sessionInclude,
-      orderBy: { number: "asc" },
-    });
+  async list(includeArchived = false, page = 1, limit = 12) {
+    const where = includeArchived ? {} : { isArchived: false };
+    const [tables, total] = await prisma.$transaction([
+      prisma.restaurantTable.findMany({
+        where,
+        include: sessionInclude,
+        orderBy: { number: "asc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      prisma.restaurantTable.count({ where }),
+    ]);
+    return { tables, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
   },
   findById(id: number) {
     return prisma.restaurantTable.findUnique({ where: { id }, include: sessionInclude });

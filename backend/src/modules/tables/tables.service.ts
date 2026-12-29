@@ -10,8 +10,9 @@ function present<T extends { sessions: unknown[] }>(table: T) {
 }
 
 export const tablesService = {
-  async list(all: boolean) {
-    return (await tableRepository.list(all)).map(present);
+  async list(all: boolean, page = 1, limit = 12) {
+    const result = await tableRepository.list(all, page, limit);
+    return { ...result, tables: result.tables.map(present) };
   },
   async create(dto: { number: number; name?: string; capacity: number }) {
     try {
@@ -26,7 +27,7 @@ export const tablesService = {
     const start = (max._max.number ?? 0) + 1;
     const rows = Array.from({ length: count }, (_, i) => ({ number: start + i, capacity, qrToken: newToken() }));
     await tableRepository.createMany(rows);
-    return this.list(false);
+    return (await this.list(false, 1, 100)).tables;
   },
   async update(id: number, dto: Record<string, unknown>) {
     const table = await tableRepository.findById(id);

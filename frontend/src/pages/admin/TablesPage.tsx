@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Archive, Armchair, Plus, Printer, QrCode, RefreshCw, Users, X } from "lucide-react";
+import { Archive, Armchair, ChevronLeft, ChevronRight, Plus, Printer, QrCode, RefreshCw, Users, X } from "lucide-react";
 import QRCode from "qrcode";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
@@ -19,6 +19,9 @@ const statusDot: Record<TableStatus, string> = {
 
 export default function TablesPage() {
   const [tables, setTables] = useState<RestaurantTable[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalTables, setTotalTables] = useState(0);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastData[]>([]);
   const [bulkCount, setBulkCount] = useState("10");
@@ -31,10 +34,15 @@ export default function TablesPage() {
   }, []);
 
   const load = useCallback(async () => {
-    try { setTables(await tablesService.list()); }
+    try {
+      const paged = await tablesService.list(page);
+      setTables(paged.tables);
+      setTotalPages(paged.totalPages);
+      setTotalTables(paged.total);
+    }
     catch (err) { toast("error", apiErrorMessage(err)); }
     finally { setLoading(false); }
-  }, [toast]);
+  }, [toast, page]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -64,7 +72,7 @@ export default function TablesPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">الترابيزات</h1>
-          <p className="mt-1 text-stone-500">{free} فاضية · {busy} مشغولة · {tables.length} إجمالي</p>
+          <p className="mt-1 text-stone-500">{free} فاضية · {busy} مشغولة · {totalTables} إجمالي</p>
         </div>
         <form onSubmit={bulkCreate} className="flex items-end gap-2 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100">
           <div>
@@ -134,6 +142,26 @@ export default function TablesPage() {
             </article>
           ))}
         </section>
+      )}
+
+      {totalPages > 1 && (
+        <nav className="flex items-center justify-center gap-2" aria-label="صفحات الترابيزات">
+          <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
+            <ChevronRight size={16} /> السابق
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button key={n} onClick={() => setPage(n)} aria-current={n === page ? "page" : undefined}
+              className={`h-10 w-10 rounded-full text-sm font-extrabold shadow-sm ring-1 transition ${
+                n === page ? "bg-amber-500 text-stone-950 ring-amber-500" : "bg-white text-stone-700 ring-stone-100 hover:bg-amber-50"}`}>
+              {n}
+            </button>
+          ))}
+          <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
+            className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
+            التالي <ChevronLeft size={16} />
+          </button>
+        </nav>
       )}
 
       {qrTable && (

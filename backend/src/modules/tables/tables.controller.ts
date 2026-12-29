@@ -11,7 +11,14 @@ function idParam(req: AuthRequest): number {
 }
 
 export async function listTables(req: AuthRequest, res: Response) {
-  res.json({ success: true, data: await tablesService.list(req.query.all === "true") });
+  const page = Math.max(1, Number(req.query.page) || 1);
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
+  const result = await tablesService.list(req.query.all === "true", page, limit);
+  res.json({
+    success: true,
+    data: result.tables,
+    pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages },
+  });
 }
 export async function createTable(req: AuthRequest, res: Response) {
   res.status(201).json({ success: true, data: await tablesService.create(createTableSchema.parse(req.body)) });

@@ -2,8 +2,9 @@ import { api } from "../api/client";
 import type { RestaurantTable, TableStatus } from "../types/table";
 
 export const tablesService = {
-  async list(): Promise<RestaurantTable[]> {
-    return (await api.get("/tables")).data.data;
+  async list(page = 1, limit = 12): Promise<{ tables: RestaurantTable[]; total: number; page: number; totalPages: number }> {
+    const res = await api.get("/tables", { params: { page, limit } });
+    return { tables: res.data.data, total: res.data.pagination.total, page: res.data.pagination.page, totalPages: res.data.pagination.totalPages };
   },
   async create(number: number, capacity: number): Promise<RestaurantTable> {
     return (await api.post("/tables", { number, capacity })).data.data;
