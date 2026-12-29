@@ -23,11 +23,11 @@ export default function DashboardLayout() {
   }
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-medium ${isActive ? "bg-amber-500 text-stone-950" : "text-stone-300 hover:bg-stone-800"}`;
+    `flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition-all ${isActive ? "bg-gradient-to-l from-amber-400 to-amber-500 text-stone-950 shadow-lg shadow-amber-500/25" : "text-stone-300 hover:bg-white/10 hover:text-white"}`;
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-stone-100 md:flex">
-      <aside className="bg-stone-950 p-4 text-stone-50 md:sticky md:top-0 md:min-h-screen md:w-64 md:shrink-0">
+    <div className="min-h-screen overflow-x-hidden md:flex">
+      <aside className="bg-gradient-to-b from-stone-950 via-stone-900 to-stone-950 p-4 text-stone-50 shadow-2xl md:sticky md:top-0 md:min-h-screen md:w-64 md:shrink-0">
         <div className="mb-6 flex items-center gap-3">
           {brand.logoUrl ? (
             <img src={brand.logoUrl} alt="لوجو المطعم" className="h-11 w-11 rounded-xl object-cover" />
