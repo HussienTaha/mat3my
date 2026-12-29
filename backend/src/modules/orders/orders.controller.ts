@@ -35,3 +35,7 @@ export async function createTableOrder(req: AuthRequest, res: Response) {
   const order = await ordersService.createFromTable(req.params.token, createOrderSchema.parse(req.body));
   res.status(201).json({ success: true, data: order });
 }
+
+export async function sessionOrders(req: AuthRequest, res: Response) {
+  res.json({ success: true, data: await ordersService.sessionOrders(req.params.token) });
+}

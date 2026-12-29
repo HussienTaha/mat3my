@@ -17,6 +17,11 @@ export const orderRepository = {
     ]);
     return { orders, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)) };
   },
+  listBySession(sessionId: number) {
+    return prisma.order.findMany({
+      where: { sessionId }, include: orderInclude, orderBy: { createdAt: "desc" },
+    });
+  },
   findById(id: number) {
     return prisma.order.findUnique({ where: { id }, include: orderInclude });
   },

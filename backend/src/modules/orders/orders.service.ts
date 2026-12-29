@@ -35,6 +35,14 @@ export const ordersService = {
     };
   },
 
+  async sessionOrders(token: string) {
+    const table = await tableRepository.findByToken(token);
+    if (!table || table.isArchived) throw new AppError(404, "Table not found");
+    const session = table.sessions[0];
+    if (!session) return [];
+    return orderRepository.listBySession(session.id);
+  },
+
   async createFromTable(token: string, dto: CreateOrderDto) {
     const table = await tableRepository.findByToken(token);
     if (!table || table.isArchived) throw new AppError(404, "Table not found");

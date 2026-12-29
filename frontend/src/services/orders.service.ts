@@ -25,6 +25,9 @@ export const ordersService = {
   }> {
     return (await api.get(`/public/tables/${token}/menu`)).data.data;
   },
+  async sessionOrders(token: string): Promise<Order[]> {
+    return (await api.get(`/public/tables/${token}/orders`)).data.data;
+  },
   async createTableOrder(token: string, items: CartLineInput[], note?: string): Promise<Order> {
     return (await api.post(`/public/tables/${token}/orders`, { items, note })).data.data;
   },

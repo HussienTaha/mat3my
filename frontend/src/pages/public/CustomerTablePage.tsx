@@ -44,6 +44,7 @@ export default function CustomerTablePage() {
     ordersService.publicMenu(token)
       .then((data) => {
         setTable(data.table); setCategories(data.categories); setItems(data.items); setState("ok");
+        ordersService.sessionOrders(token).then(setTracked).catch(() => {});
       })
       .catch(() => setState("error"));
   }, [token]);
@@ -134,6 +135,16 @@ export default function CustomerTablePage() {
         return (
           <section key={order.id} className="mx-auto mt-4 max-w-2xl rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
             <h2 className="font-extrabold text-stone-900">متابعة أوردر #{order.id}</h2>
+            <ul className="mt-2 space-y-1 text-sm text-stone-600">
+              {order.items.map((item) => (
+                <li key={item.id}>
+                  {item.nameSnapshot} × {item.quantity}
+                  {item.modifiers.length > 0 && (
+                    <span className="text-stone-500"> ({item.modifiers.map((m) => m.kind === "REMOVED" ? `من غير ${m.nameSnapshot}` : `+ ${m.nameSnapshot}`).join("، ")})</span>
+                  )}
+                </li>
+              ))}
+            </ul>
             {order.status === "CANCELLED" ? (
               <p className="mt-2 font-bold text-red-600">الأوردر اتلغى{order.cancelReason ? `: ${order.cancelReason}` : ""}</p>
             ) : order.status === "SERVED" || order.status === "COMPLETED" ? (

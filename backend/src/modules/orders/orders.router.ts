@@ -11,3 +11,4 @@ ordersRouter.patch("/:id/status", asyncHandler(ordersController.updateOrderStatu
 export const publicOrdersRouter = Router();
 publicOrdersRouter.get("/:token/menu", asyncHandler(ordersController.publicMenu));
 publicOrdersRouter.post("/:token/orders", asyncHandler(ordersController.createTableOrder));
+publicOrdersRouter.get("/:token/orders", asyncHandler(ordersController.sessionOrders));
