@@ -46,7 +46,8 @@ export default function InventoryPage() {
   useEffect(() => { load(); }, [load]);
 
   async function adjust(ingredient: Ingredient, sign: 1 | -1, reason: "RECEIVE" | "WASTE") {
-    const qty = Math.round(Number(amounts[ingredient.id]) || 0);
+    const raw = Number(amounts[ingredient.id]) || 0;
+    const qty = ingredient.unit === "piece" ? Math.round(raw) : Math.round(raw * 1000);
     if (qty <= 0) { toast("error", "اكتب الكمية الأول"); return; }
     if (qty > 1000000) { toast("error", "الكمية كبيرة أوي، أقصى حاجة مليون"); return; }
     try {
@@ -62,7 +63,7 @@ export default function InventoryPage() {
     try {
       const created = (await api.post("/menu/ingredients", { name: newName.trim() })).data.data;
       await api.patch(`/inventory/${created.id}`, { unit: newUnit });
-      const qty = Math.round(Number(newQty) || 0);
+      const qty = newUnit === "piece" ? Math.round(Number(newQty) || 0) : Math.round((Number(newQty) || 0) * 1000);
       if (qty > 0) await api.post(`/inventory/${created.id}/adjust`, { deltaQty: qty, reason: "RECEIVE" });
       setNewName(""); setNewQty("");
       toast("success", "المكون اتضاف للمخزون");
@@ -136,8 +137,8 @@ export default function InventoryPage() {
             <option value="ml">مللي</option>
             <option value="piece">قطعة</option>
           </select>
-          <input type="number" min="0" dir="ltr" value={newQty} onChange={(e) => setNewQty(e.target.value)}
-            placeholder="الكمية الأولية" aria-label="الكمية الأولية" className={`${inputClass} w-36 text-left`} />
+          <input type="number" min="0" step="0.01" dir="ltr" value={newQty} onChange={(e) => setNewQty(e.target.value)}
+            placeholder={newUnit === "gram" ? "الكمية بالكيلو" : newUnit === "ml" ? "الكمية باللتر" : "الكمية الأولية"} aria-label="الكمية الأولية" className={`${inputClass} w-36 text-left`} />
           <button onClick={addIngredient}
             className="flex items-center gap-1 rounded-xl bg-stone-950 px-5 py-2 font-bold text-white transition hover:bg-stone-800">
             <Plus size={17} /> ضيف
@@ -166,7 +167,11 @@ export default function InventoryPage() {
                 <div className="flex items-start justify-between gap-2">
                   <h2 className="text-lg font-extrabold text-stone-900">{ingredient.name}</h2>
                   <span className={`rounded-full px-3 py-1 text-sm font-extrabold ${isLow ? "bg-red-100 text-red-700" : "bg-green-100 text-green-800"}`}>
-                    {ingredient.stockQty ?? 0} {unitLabels[ingredient.unit ?? "piece"]}
+                    {ingredient.unit === "gram"
+                      ? `${((ingredient.stockQty ?? 0) / 1000).toFixed(2)} كيلو`
+                      : ingredient.unit === "ml"
+                        ? `${((ingredient.stockQty ?? 0) / 1000).toFixed(2)} لتر`
+                        : `${ingredient.stockQty ?? 0} قطعة`}
                   </span>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3 text-sm">
@@ -192,7 +197,9 @@ export default function InventoryPage() {
                 </div>
                 <p className="mt-2 text-sm text-stone-500">قيمة المخزون: {egp((ingredient.stockQty ?? 0) * (ingredient.costCents ?? 0))}</p>
                 <div className="mt-4 flex gap-2">
-                  <input type="number" min="1" dir="ltr" placeholder="الكمية" aria-label="الكمية"
+                  <input type="number" min="0" step="0.01" dir="ltr"
+                    placeholder={ingredient.unit === "gram" ? "بالكيلو" : ingredient.unit === "ml" ? "باللتر" : "الكمية"}
+                    aria-label="الكمية"
                     value={amounts[ingredient.id] ?? ""}
                     onChange={(e) => setAmounts({ ...amounts, [ingredient.id]: e.target.value })}
                     className={`${inputClass} w-28 text-left`} />
