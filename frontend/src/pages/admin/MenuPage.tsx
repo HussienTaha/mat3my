@@ -102,7 +102,13 @@ export default function MenuPage() {
             <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="مثال: برجر" className={inputClass} />
             <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950"><Plus size={18} /></button>
           </div>
-          <p className="mt-3 text-sm text-stone-500">{categories.map((c) => c.name).join(" · ") || "مفيش تصنيفات لسه"}</p>
+          {categories.length ? (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {categories.map((c) => (
+                <li key={c.id} className="rounded-full bg-amber-100 px-3 py-1 text-sm font-medium text-amber-900">{c.name}</li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 text-sm text-stone-500">مفيش تصنيفات لسه</p>}
         </form>
         <form onSubmit={addIngredient} className="rounded-2xl bg-white p-5 shadow-sm">
           <h2 className="mb-3 font-bold">مكون جديد</h2>
@@ -110,7 +116,13 @@ export default function MenuPage() {
             <input required value={ingName} onChange={(e) => setIngName(e.target.value)} placeholder="مثال: جبنة إضافية" className={inputClass} />
             <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950"><Plus size={18} /></button>
           </div>
-          <p className="mt-3 text-sm text-stone-500">{ingredients.map((g) => g.name).join(" · ") || "مفيش مكونات لسه"}</p>
+          {ingredients.length ? (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {ingredients.map((g) => (
+                <li key={g.id} className="rounded-full bg-stone-100 px-3 py-1 text-sm font-medium text-stone-700">{g.name}</li>
+              ))}
+            </ul>
+          ) : <p className="mt-3 text-sm text-stone-500">مفيش مكونات لسه</p>}
         </form>
       </section>
 
