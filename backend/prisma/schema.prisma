@@ -1,0 +1,9 @@
+// Prisma schema — models are added sprint by sprint (Sprint 1: users/roles).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
