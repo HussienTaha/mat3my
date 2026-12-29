@@ -24,6 +24,7 @@ export default function OrdersPage() {
   const [page, setPage] = useState(1);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [totalPages, setTotalPages] = useState(1);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [toasts, setToasts] = useState<ToastData[]>([]);
 
@@ -36,6 +37,7 @@ export default function OrdersPage() {
       const paged = await ordersService.list(page, undefined, date);
       setOrders(paged.orders);
       setTotalPages(paged.totalPages);
+      setTotal(paged.total);
     } catch (err) { toast("error", apiErrorMessage(err)); }
     finally { setLoading(false); }
   }, [page, date, toast]);
@@ -155,7 +157,7 @@ export default function OrdersPage() {
         </section>
       )}
 
-      {totalPages > 1 && (
+      {total > 0 && (
         <nav className="flex items-center justify-center gap-2" aria-label="صفحات الأوردرات">
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
             className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
@@ -167,6 +169,7 @@ export default function OrdersPage() {
               {n}
             </button>
           ))}
+          <span className="px-2 text-sm font-bold text-stone-500">{total} أوردر · صفحة {page} من {totalPages}</span>
           <button onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={page === totalPages}
             className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
             التالي <ChevronLeft size={16} />

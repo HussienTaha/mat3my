@@ -12,7 +12,7 @@ function idParam(req: AuthRequest): number {
 
 export async function listOrders(req: AuthRequest, res: Response) {
   const page = Math.max(1, Number(req.query.page) || 1);
-  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 12));
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 9));
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
   const date = typeof req.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : undefined;
   const result = await ordersService.list(status, page, limit, date);
