@@ -227,6 +227,9 @@ export default function MenuPage() {
               {items.filter((i) => i.categoryId === cat.id && !i.isArchived).map((item) => (
                 <article key={item.id}
                   className={`group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:shadow-md ${item.isAvailable ? "" : "opacity-60"}`}>
+                  <div className="mb-4 flex h-24 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100">
+                    <UtensilsCrossed size={34} className="text-amber-500/70" />
+                  </div>
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
