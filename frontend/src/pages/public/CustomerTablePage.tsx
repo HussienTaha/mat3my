@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { CheckCircle2, Loader2, Minus, Plus, ShoppingBasket, Trash2, UtensilsCrossed, X } from "lucide-react";
-import { apiErrorMessage } from "../../api/client";
+import { api, apiErrorMessage } from "../../api/client";
 import { ordersService, type CartLineInput } from "../../services/orders.service";
 import { customerSocket } from "../../services/socket";
 import type { Order, OrderStatus } from "../../types/order";
@@ -38,6 +38,12 @@ export default function CustomerTablePage() {
   const [sentOrderId, setSentOrderId] = useState<number | null>(null);
   const [tracked, setTracked] = useState<Order[]>([]);
   const [error, setError] = useState("");
+  const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
+  useEffect(() => {
+    api.get("/public/branding").then((res) => {
+      setBrand({ name: res.data.data.restaurantName ?? "مطعمي", logoUrl: res.data.data.logoUrl ?? null });
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     if (!token) { setState("error"); return; }
@@ -116,14 +122,29 @@ export default function CustomerTablePage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-100 pb-36">
-      <header className="bg-stone-950 px-4 py-6 text-center text-stone-50">
-        <p className="text-sm text-amber-400">مطعمي</p>
-        <h1 className="mt-1 text-2xl font-extrabold">ترابيزة {table.number}</h1>
-        <p className="mt-1 text-sm text-stone-400">
-          {table.sessionOpen ? "اختار أكلك وعدّل المكونات براحتك" : "استنى الويتر يفتح جلستك عشان تقدر تطلب"}
+    <main className="min-h-screen pb-40">
+      <header className="rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
+        style={{ background: "radial-gradient(700px 380px at 50% -20%, rgba(245,158,11,0.35), transparent 60%), linear-gradient(180deg,#1c1917,#0c0a09)" }}>
+        {brand.logoUrl && (
+          <img src={brand.logoUrl} alt="لوجو المطعم" className="mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
+        )}
+        <p className="mt-3 text-sm font-bold tracking-wide text-amber-400">{brand.name}</p>
+        <h1 className="mt-1 text-3xl font-extrabold">ترابيزة {table.number}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-stone-300">
+          {table.sessionOpen ? "اختار أكلك وعدّل المكونات براحتك، والأوردر هيوصل المطبخ على طول" : "استنى الويتر يفتح جلستك عشان تقدر تطلب"}
         </p>
       </header>
+
+      <nav className="sticky top-0 z-30 mt-4 px-4">
+        <div className="mx-auto flex max-w-2xl gap-2 overflow-x-auto rounded-full bg-white/90 p-1.5 shadow-lg ring-1 ring-stone-100 backdrop-blur">
+          {categories.map((cat) => (
+            <a key={cat.id} href={`#cat-${cat.id}`}
+              className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900">
+              {cat.name}
+            </a>
+          ))}
+        </div>
+      </nav>
 
       {sentOrderId && (
         <div className="mx-auto mt-4 flex max-w-2xl items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 font-bold text-white">
@@ -174,27 +195,29 @@ export default function CustomerTablePage() {
           const catItems = items.filter((i) => i.categoryId === cat.id);
           if (catItems.length === 0) return null;
           return (
-            <section key={cat.id}>
-              <h2 className="mb-3 text-xl font-extrabold text-stone-900">{cat.name}</h2>
+            <section key={cat.id} id={`cat-${cat.id}`} className="scroll-mt-24">
+              <h2 className="mb-3 flex items-center gap-2 text-2xl font-extrabold text-stone-900">
+                <span className="h-6 w-1.5 rounded-full bg-amber-500" /> {cat.name}
+              </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {catItems.map((item) => (
-                  <article key={item.id} className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-100">
+                  <article key={item.id} className="overflow-hidden rounded-[1.75rem] bg-white shadow-md ring-1 ring-stone-100 transition hover:-translate-y-0.5 hover:shadow-xl">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.name} className="h-36 w-full object-cover" loading="lazy" />
+                      <img src={item.imageUrl} alt={item.name} className="h-44 w-full object-cover" loading="lazy" />
                     ) : (
-                      <div className="flex h-24 items-center justify-center bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100">
-                        <UtensilsCrossed size={30} className="text-amber-500/70" />
+                      <div className="flex h-32 items-center justify-center" style={{ background: "radial-gradient(300px 160px at 50% 0%, rgba(245,158,11,0.35), transparent 65%), linear-gradient(135deg,#292524,#0c0a09)" }}>
+                        <UtensilsCrossed size={38} className="text-amber-400" />
                       </div>
                     )}
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="font-extrabold text-stone-900">{item.name}</h3>
-                        <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 font-extrabold text-amber-800">{egp(item.priceCents)}</span>
+                        <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
+                        <span className="shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
                       <button onClick={() => openCustomize(item)} disabled={!table.sessionOpen}
-                        className="mt-4 w-full rounded-xl bg-stone-950 py-2.5 font-bold text-white transition enabled:hover:bg-stone-800 enabled:active:scale-[0.99] disabled:opacity-40">
-                        ضيف وعدّل المكونات
+                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-950 py-3 font-extrabold text-white shadow-lg transition enabled:hover:bg-stone-800 enabled:active:scale-[0.98] disabled:opacity-40">
+                        <Plus size={18} /> ضيف وعدّل المكونات
                       </button>
                     </div>
                   </article>
