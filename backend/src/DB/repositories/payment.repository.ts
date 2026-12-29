@@ -71,6 +71,13 @@ export const paymentRepository = {
       invoices, total, page, limit, totalPages: Math.max(1, Math.ceil(total / limit)),
     }));
   },
+  invoicesBetween(start: Date, end: Date) {
+    return prisma.invoice.findMany({
+      where: { createdAt: { gte: start, lt: end } },
+      include: { payments: true },
+      orderBy: { id: "asc" },
+    });
+  },
   async cancelInvoice(id: number, reason: string) {
     return prisma.$transaction(async (tx) => {
       const invoice = await tx.invoice.update({

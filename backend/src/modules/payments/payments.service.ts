@@ -68,6 +68,28 @@ export const paymentsService = {
     return invoice;
   },
 
+  async dailyAccounts(date: string) {
+    const start = new Date(`${date}T00:00:00`);
+    const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
+    const invoices = await paymentRepository.invoicesBetween(start, end);
+    const paid = invoices.filter((i) => i.status === "PAID");
+    const sum = (fn: (i: (typeof paid)[number]) => number) => paid.reduce((s, i) => s + fn(i), 0);
+    const cashCents = paid.flatMap((i) => i.payments).filter((p) => p.method === "CASH" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0);
+    const cardCents = paid.flatMap((i) => i.payments).filter((p) => p.method === "CARD" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0);
+    return {
+      date,
+      invoiceCount: paid.length,
+      cancelledCount: invoices.length - paid.length,
+      subtotalCents: sum((i) => i.subtotalCents),
+      discountCents: sum((i) => i.discountCents),
+      taxCents: sum((i) => i.taxCents),
+      serviceCents: sum((i) => i.serviceCents),
+      totalCents: sum((i) => i.totalCents),
+      cashCents, cardCents,
+      invoices,
+    };
+  },
+
   async openShift(actor: AuthUser, openingCashCents: number) {
     if (await paymentRepository.openShiftFor(actor.id)) throw new AppError(409, "You already have an open shift");
     return paymentRepository.createShift(actor.id, openingCashCents);

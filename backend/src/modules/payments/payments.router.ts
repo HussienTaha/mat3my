@@ -13,6 +13,7 @@ paymentsRouter.patch("/settings", managers, asyncHandler(paymentsController.upda
 paymentsRouter.get("/tables/:id/bill", cashierUp, asyncHandler(paymentsController.tableBill));
 paymentsRouter.post("/tables/:id/pay", cashierUp, asyncHandler(paymentsController.payTable));
 paymentsRouter.get("/invoices", cashierUp, asyncHandler(paymentsController.listInvoices));
+paymentsRouter.get("/accounts/daily", managers, asyncHandler(paymentsController.dailyAccounts));
 paymentsRouter.post("/invoices/:id/cancel", managers, asyncHandler(paymentsController.cancelInvoice));
 paymentsRouter.post("/shifts/open", cashierUp, asyncHandler(paymentsController.openShift));
 paymentsRouter.get("/shifts/current", cashierUp, asyncHandler(paymentsController.currentShift));
