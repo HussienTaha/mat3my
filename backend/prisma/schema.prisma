@@ -25,6 +25,7 @@ model User {
   passwordHash       String         @map("password_hash")
   pinHash            String?        @map("pin_hash")
   role               Role
+  permissions        String[]       @default([])
   isActive           Boolean        @default(true) @map("is_active")
   mustChangePassword Boolean        @default(false) @map("must_change_password")
   lastLoginAt        DateTime?      @map("last_login_at") @db.Timestamptz(3)

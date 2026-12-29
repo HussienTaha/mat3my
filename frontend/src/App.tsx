@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { AuthProvider, useAuth } from "./context/AuthContext";
-import type { Role } from "./types/auth";
+import { canSee, type Role } from "./types/auth";
 
 // Route-level code splitting: each admin page loads only when opened.
 const LoginPage = lazy(() => import("./pages/public/LoginPage"));
@@ -29,11 +29,12 @@ function FullSpinner() {
   );
 }
 
-function Protected({ children, roles }: { children: ReactNode; roles?: Role[] }) {
+function Protected({ children, roles, permission }: { children: ReactNode; roles?: Role[]; permission?: string }) {
   const { user, loading } = useAuth();
   if (loading) return <FullSpinner />;
   if (!user) return <Navigate to="/login" replace />;
-  if (roles && !roles.includes(user.role)) return <Navigate to="/" replace />;
+  const roleAllowed = !roles || roles.includes(user.role);
+  if (permission ? !canSee(user, permission, roleAllowed) : !roleAllowed) return <Navigate to="/" replace />;
   return <>{children}</>;
 }
 
@@ -48,16 +49,16 @@ export default function App() {
               <Route path="/t/:token" element={<CustomerTablePage />} />
               <Route element={<Protected><DashboardLayout /></Protected>}>
                 <Route index element={<DashboardPage />} />
-                <Route path="staff" element={<Protected roles={["ADMIN", "MANAGER"]}><StaffPage /></Protected>} />
-                <Route path="menu" element={<Protected roles={["ADMIN", "MANAGER"]}><MenuPage /></Protected>} />
-                <Route path="tables" element={<Protected roles={["ADMIN", "MANAGER", "CASHIER", "WAITER"]}><TablesPage /></Protected>} />
-                <Route path="orders" element={<Protected roles={["ADMIN", "MANAGER", "CASHIER", "WAITER", "KITCHEN"]}><OrdersPage /></Protected>} />
-                <Route path="kitchen" element={<Protected roles={["ADMIN", "MANAGER", "KITCHEN"]}><KitchenPage /></Protected>} />
-                <Route path="cashier" element={<Protected roles={["ADMIN", "MANAGER", "CASHIER"]}><CashierPage /></Protected>} />
-                <Route path="accounts" element={<Protected roles={["ADMIN", "MANAGER"]}><AccountsPage /></Protected>} />
-                <Route path="inventory" element={<Protected roles={["ADMIN", "MANAGER"]}><InventoryPage /></Protected>} />
-                <Route path="reports" element={<Protected roles={["ADMIN", "MANAGER"]}><ReportsPage /></Protected>} />
-                <Route path="settings" element={<Protected roles={["ADMIN", "MANAGER"]}><SettingsPage /></Protected>} />
+                <Route path="staff" element={<Protected permission="staff" roles={["ADMIN", "MANAGER"]}><StaffPage /></Protected>} />
+                <Route path="menu" element={<Protected permission="menu" roles={["ADMIN", "MANAGER"]}><MenuPage /></Protected>} />
+                <Route path="tables" element={<Protected permission="tables" roles={["ADMIN", "MANAGER", "CASHIER", "WAITER"]}><TablesPage /></Protected>} />
+                <Route path="orders" element={<Protected permission="orders" roles={["ADMIN", "MANAGER", "CASHIER", "WAITER", "KITCHEN"]}><OrdersPage /></Protected>} />
+                <Route path="kitchen" element={<Protected permission="kitchen" roles={["ADMIN", "MANAGER", "KITCHEN"]}><KitchenPage /></Protected>} />
+                <Route path="cashier" element={<Protected permission="cashier" roles={["ADMIN", "MANAGER", "CASHIER"]}><CashierPage /></Protected>} />
+                <Route path="accounts" element={<Protected permission="accounts" roles={["ADMIN", "MANAGER"]}><AccountsPage /></Protected>} />
+                <Route path="inventory" element={<Protected permission="inventory" roles={["ADMIN", "MANAGER"]}><InventoryPage /></Protected>} />
+                <Route path="reports" element={<Protected permission="reports" roles={["ADMIN", "MANAGER"]}><ReportsPage /></Protected>} />
+                <Route path="settings" element={<Protected permission="settings" roles={["ADMIN", "MANAGER"]}><SettingsPage /></Protected>} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>

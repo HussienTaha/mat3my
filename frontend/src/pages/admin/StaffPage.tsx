@@ -3,7 +3,7 @@ import { Loader2, Plus, UserX, UserCheck } from "lucide-react";
 import { apiErrorMessage } from "../../api/client";
 import { EmptyState, ErrorAlert, PageSpinner } from "../../components/ui/feedback";
 import { usersService } from "../../services/users.service";
-import { roleLabels, type Role, type User } from "../../types/auth";
+import { allPermissions, permissionLabels, roleLabels, type Role, type User } from "../../types/auth";
 
 const roles = Object.keys(roleLabels) as Role[];
 
@@ -41,6 +41,19 @@ setUsers(await usersService.list());
       setError(apiErrorMessage(err));
     } finally {
       setBusy(false);
+    }
+  }
+
+  const [openPerms, setOpenPerms] = useState<number | null>(null);
+
+  async function togglePermission(user: User, permission: string, checked: boolean) {
+    const current = user.permissions ?? [];
+    const next = checked ? [...current, permission] : current.filter((p) => p !== permission);
+    try {
+      await usersService.setPermissions(user.id, next);
+      await load();
+    } catch (err) {
+      setError(apiErrorMessage(err));
     }
   }
 
@@ -112,6 +125,10 @@ setUsers(await usersService.list());
                     </span>
                   </td>
                   <td className="px-4 py-3">
+                    <button onClick={() => setOpenPerms(openPerms === u.id ? null : u.id)}
+                      className="ms-1 rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-extrabold text-amber-900 transition hover:bg-amber-200">
+                      الصلاحيات ({(u.permissions ?? []).length || "حسب الدور"})
+                    </button>
                     <button onClick={() => toggleActive(u)} title={u.isActive ? "تعطيل" : "تفعيل"}
                       className="rounded-lg p-2 text-stone-500 hover:bg-stone-100 hover:text-stone-900">
                       {u.isActive ? <UserX size={18} /> : <UserCheck size={18} />}
@@ -123,6 +140,28 @@ setUsers(await usersService.list());
           </table></div>
         </div>
       )}
+      {openPerms !== null && (() => {
+        const target = users.find((u) => u.id === openPerms);
+        if (!target) return null;
+        return (
+          <section className="mt-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
+            <h2 className="font-extrabold text-stone-900">صلاحيات {target.name}</h2>
+            <p className="mt-1 text-sm text-stone-500">
+              علّم على الأقسام اللي اليوزر ده يفتحها بس. لو ما علّمتش على حاجة، هيمشي حسب دوره ({roleLabels[target.role]}).
+            </p>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {allPermissions.map((permission) => (
+                <label key={permission} className="flex items-center gap-2 rounded-2xl bg-stone-50 px-3 py-2.5 font-bold text-stone-800">
+                  <input type="checkbox" checked={(target.permissions ?? []).includes(permission)}
+                    onChange={(e) => togglePermission(target, permission, e.target.checked)}
+                    className="h-4 w-4 accent-amber-500" />
+                  {permissionLabels[permission]}
+                </label>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
     </div>
   );
 }

@@ -7,6 +7,7 @@ export interface User {
   email: string | null;
   phone: string | null;
   role: Role;
+  permissions?: string[];
   isActive: boolean;
   mustChangePassword: boolean;
   lastLoginAt: string | null;
@@ -21,3 +22,18 @@ export const roleLabels: Record<Role, string> = {
   WAITER: "ويتر",
   KITCHEN: "مطبخ",
 };
+
+export const permissionLabels: Record<string, string> = {
+  dashboard: "نظرة عامة", menu: "المنيو", tables: "الترابيزات", orders: "الأوردرات",
+  cashier: "الكاشير", accounts: "الحسابات", inventory: "المخزون", reports: "التقارير",
+  settings: "الإعدادات", kitchen: "المطبخ", staff: "الموظفين",
+};
+export const allPermissions = Object.keys(permissionLabels);
+
+// Empty permissions = role defaults. Admin always sees everything.
+export function canSee(user: User | null, permission: string, roleAllowed: boolean): boolean {
+  if (!user) return false;
+  if (user.role === "ADMIN") return true;
+  if (user.permissions && user.permissions.length > 0) return user.permissions.includes(permission);
+  return roleAllowed;
+}

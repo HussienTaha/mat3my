@@ -3,7 +3,7 @@ import type { Role } from "@prisma/client";
 
 export const publicUserSelect = {
   id: true, username: true, name: true, email: true, phone: true,
-  role: true, isActive: true, mustChangePassword: true,
+  role: true, permissions: true, isActive: true, mustChangePassword: true,
   lastLoginAt: true, createdAt: true, updatedAt: true,
 } as const;
 
@@ -20,7 +20,7 @@ export const userRepository = {
   list() {
     return prisma.user.findMany({ select: publicUserSelect, orderBy: [{ role: "asc" }, { name: "asc" }] });
   },
-  create(data: { username: string; name: string; email?: string; phone?: string; passwordHash: string; pinHash?: string; role: Role; mustChangePassword?: boolean }) {
+  create(data: { username: string; name: string; email?: string; phone?: string; passwordHash: string; pinHash?: string; role: Role; permissions?: string[]; mustChangePassword?: boolean }) {
     return prisma.user.create({ data, select: publicUserSelect });
   },
   update(id: number, data: Record<string, unknown>) {

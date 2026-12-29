@@ -26,7 +26,7 @@ export const usersService = {
         username: dto.username, name: dto.name, email: dto.email, phone: dto.phone,
         passwordHash: await hashSecret(dto.password),
         pinHash: dto.pin ? await hashSecret(dto.pin) : undefined,
-        role: dto.role, mustChangePassword: true,
+        role: dto.role, permissions: dto.permissions ?? [], mustChangePassword: true,
       });
       await auditLogRepository.create(actor.id, "USER_CREATED", "User", user.id, { role: dto.role });
       return user;

@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 export const roleSchema = z.enum(["ADMIN", "MANAGER", "CASHIER", "WAITER", "KITCHEN"]);
+export const permissionSchema = z.enum([
+  "dashboard", "menu", "tables", "orders", "cashier",
+  "accounts", "inventory", "reports", "settings", "kitchen", "staff",
+]);
 
 export const createUserSchema = z.object({
   username: z.string().trim().min(3).max(50).regex(/^[a-zA-Z0-9_.-]+$/),
@@ -10,6 +14,7 @@ export const createUserSchema = z.object({
   password: z.string().min(8).max(200),
   pin: z.string().regex(/^\d{4}$/).optional(),
   role: roleSchema,
+  permissions: z.array(permissionSchema).max(11).optional(),
 });
 export type CreateUserDto = z.infer<typeof createUserSchema>;
 
@@ -19,6 +24,7 @@ export const updateUserSchema = z.object({
   phone: z.string().trim().max(30).nullable().optional(),
   role: roleSchema.optional(),
   isActive: z.boolean().optional(),
+  permissions: z.array(permissionSchema).max(11).optional(),
 }).refine((v) => Object.keys(v).length > 0, "Nothing to update");
 export type UpdateUserDto = z.infer<typeof updateUserSchema>;
 

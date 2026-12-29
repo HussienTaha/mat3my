@@ -1,13 +1,13 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { Armchair, ChefHat, LayoutDashboard, LogOut, ReceiptText, UtensilsCrossed, Users, Wallet, Calculator, Boxes, BarChart3, Settings } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { roleLabels } from "../../types/auth";
+import { canSee, roleLabels } from "../../types/auth";
 
 export default function DashboardLayout() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
-  const canManageStaff = user?.role === "ADMIN" || user?.role === "MANAGER";
-  const canSeeTables = canManageStaff || user?.role === "CASHIER" || user?.role === "WAITER";
+  const manager = user?.role === "ADMIN" || user?.role === "MANAGER";
+  const show = (permission: string, roleAllowed: boolean) => canSee(user, permission, roleAllowed);
 
   async function onLogout() {
     await logout();
@@ -30,33 +30,37 @@ export default function DashboardLayout() {
           </div>
         </div>
         <nav className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-col md:overflow-visible md:px-0 md:pb-0">
-          <NavLink to="/" end className={linkClass}><LayoutDashboard size={18} /> نظرة عامة</NavLink>
-          {canManageStaff && (
+          {show("dashboard", true) && (
+            <NavLink to="/" end className={linkClass}><LayoutDashboard size={18} /> نظرة عامة</NavLink>
+          )}
+          {show("menu", manager) && (
             <NavLink to="/menu" className={linkClass}><UtensilsCrossed size={18} /> المنيو</NavLink>
           )}
-          {canSeeTables && (
+          {show("tables", manager || user?.role === "CASHIER" || user?.role === "WAITER") && (
             <NavLink to="/tables" className={linkClass}><Armchair size={18} /> الترابيزات</NavLink>
           )}
-          <NavLink to="/orders" className={linkClass}><ReceiptText size={18} /> الأوردرات</NavLink>
-          {(user?.role === "ADMIN" || user?.role === "MANAGER" || user?.role === "CASHIER") && (
+          {show("orders", true) && (
+            <NavLink to="/orders" className={linkClass}><ReceiptText size={18} /> الأوردرات</NavLink>
+          )}
+          {show("cashier", manager || user?.role === "CASHIER") && (
             <NavLink to="/cashier" className={linkClass}><Wallet size={18} /> الكاشير</NavLink>
           )}
-          {canManageStaff && (
+          {show("accounts", manager) && (
             <NavLink to="/accounts" className={linkClass}><Calculator size={18} /> الحسابات</NavLink>
           )}
-          {canManageStaff && (
+          {show("inventory", manager) && (
             <NavLink to="/inventory" className={linkClass}><Boxes size={18} /> المخزون</NavLink>
           )}
-          {canManageStaff && (
+          {show("reports", manager) && (
             <NavLink to="/reports" className={linkClass}><BarChart3 size={18} /> التقارير</NavLink>
           )}
-          {canManageStaff && (
+          {show("settings", manager) && (
             <NavLink to="/settings" className={linkClass}><Settings size={18} /> الإعدادات</NavLink>
           )}
-          {(user?.role === "ADMIN" || user?.role === "MANAGER" || user?.role === "KITCHEN") && (
+          {show("kitchen", manager || user?.role === "KITCHEN") && (
             <NavLink to="/kitchen" className={linkClass}><ChefHat size={18} /> المطبخ</NavLink>
           )}
-          {canManageStaff && (
+          {show("staff", manager) && (
             <NavLink to="/staff" className={linkClass}><Users size={18} /> الموظفين</NavLink>
           )}
           <button onClick={onLogout}
