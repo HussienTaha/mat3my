@@ -110,3 +110,8 @@ input:focus, select:focus, textarea:focus {
   animation: shine 2.8s ease-in-out infinite;
 }
 .cart-bar { animation: cartBounce 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+.cat-slider { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.cat-slider::-webkit-scrollbar { display: none; }
+.cat-chip { scroll-snap-align: center; transition: all 0.25s cubic-bezier(0.22,1,0.36,1); }
+.cat-chip:active { transform: scale(0.94); }

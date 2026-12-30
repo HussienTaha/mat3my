@@ -138,10 +138,10 @@ export default function CustomerTablePage() {
       </header>
 
       <nav className="sticky top-0 z-30 mt-4 px-4">
-        <div className="mx-auto flex max-w-2xl gap-2 overflow-x-auto rounded-full bg-white/90 p-1.5 shadow-lg ring-1 ring-stone-100 backdrop-blur">
+        <div className="cat-slider mx-auto flex max-w-2xl gap-2 overflow-x-auto rounded-full bg-white/90 p-1.5 shadow-lg ring-1 ring-stone-100 backdrop-blur">
           {categories.map((cat) => (
             <a key={cat.id} href={`#cat-${cat.id}`}
-              className="shrink-0 rounded-full px-4 py-2 text-sm font-extrabold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900">
+              className="cat-chip shrink-0 rounded-full bg-stone-100 px-5 py-2.5 text-sm font-extrabold text-stone-700 hover:bg-gradient-to-l hover:from-amber-400 hover:to-amber-500 hover:text-stone-950 hover:shadow-lg hover:shadow-amber-500/30">
               {cat.name}
             </a>
           ))}
