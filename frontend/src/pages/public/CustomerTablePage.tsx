@@ -6,6 +6,7 @@ import { ordersService, type CartLineInput } from "../../services/orders.service
 import { customerSocket } from "../../services/socket";
 import type { Order, OrderStatus } from "../../types/order";
 import { egp, type Category, type MenuItem } from "../../types/menu";
+import { customerLanguages, customerStrings, type CustomerLang } from "./customerI18n";
 
 interface CartLine extends CartLineInput {
   key: string;
@@ -39,6 +40,10 @@ export default function CustomerTablePage() {
   const [tracked, setTracked] = useState<Order[]>([]);
   const [error, setError] = useState("");
   const [sessionCode, setSessionCode] = useState(() => sessionStorage.getItem(`session-code-${token}`) ?? "");
+  const [lang, setLang] = useState<CustomerLang>(() => (localStorage.getItem("customer-lang") as CustomerLang) || "ar");
+  const s = customerStrings[lang];
+  const dir = customerLanguages.find((l) => l.code === lang)?.dir ?? "rtl";
+  function changeLang(next: CustomerLang) { setLang(next); localStorage.setItem("customer-lang", next); }
   const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
   useEffect(() => {
     api.get("/public/branding").then((res) => {
@@ -116,24 +121,32 @@ export default function CustomerTablePage() {
     return (
       <main className="flex min-h-screen items-center justify-center bg-stone-950 px-4">
         <div className="w-full max-w-sm rounded-3xl bg-white p-8 text-center">
-          <h1 className="text-xl font-extrabold text-stone-900">الكود ده مش شغال</h1>
-          <p className="mt-2 text-stone-500">اطلب من الويتر يساعدك، أو امسح الكود اللي على الترابيزة تاني.</p>
+          <h1 className="text-xl font-extrabold text-stone-900">{s.badCode}</h1>
+          <p className="mt-2 text-stone-500">{s.badCodeHelp}</p>
         </div>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen pb-40">
+    <main className="min-h-screen pb-40" dir={dir}>
       <header className="customer-hero rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
         style={{ background: "radial-gradient(700px 380px at 50% -20%, rgba(245,158,11,0.35), transparent 60%), linear-gradient(180deg,#1c1917,#0c0a09)" }}>
         {brand.logoUrl && (
           <img src={brand.logoUrl} alt="لوجو المطعم" className="customer-logo mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
         )}
+        <div className="mb-4 flex flex-wrap justify-center gap-1.5">
+          {customerLanguages.map((l) => (
+            <button key={l.code} onClick={() => changeLang(l.code)}
+              className={`rounded-full px-3.5 py-1.5 text-sm font-extrabold transition ${lang === l.code ? "bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/30" : "bg-white/10 text-stone-200 hover:bg-white/20"}`}>
+              {l.label}
+            </button>
+          ))}
+        </div>
         <p className="mt-3 text-sm font-bold tracking-wide text-amber-400">{brand.name}</p>
-        <h1 className="mt-1 text-3xl font-extrabold">ترابيزة {table.number}</h1>
+        <h1 className="mt-1 text-3xl font-extrabold">{s.table} {table.number}</h1>
         <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-stone-300">
-          {table.sessionOpen ? "اختار أكلك وعدّل المكونات براحتك، والأوردر هيوصل المطبخ على طول" : "استنى الويتر يفتح جلستك عشان تقدر تطلب"}
+          {table.sessionOpen ? s.choose : s.wait}
         </p>
       </header>
 
@@ -150,14 +163,14 @@ export default function CustomerTablePage() {
 
       {sentOrderId && (
         <div className="mx-auto mt-4 flex max-w-2xl items-center gap-2 rounded-2xl bg-green-600 px-4 py-3 font-bold text-white">
-          <CheckCircle2 size={20} /> الأوردر رقم {sentOrderId} وصل المطبخ، بالهنا والشفا
+          <CheckCircle2 size={20} /> {s.orderWord} {sentOrderId} {s.sent}
         </div>
       )}
       {tracked.map((order) => {
         const stepIndex = trackingSteps.findIndex((s) => s.status === order.status);
         return (
           <section key={order.id} className="mx-auto mt-4 max-w-2xl rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
-            <h2 className="font-extrabold text-stone-900">متابعة أوردر #{order.id}</h2>
+            <h2 className="font-extrabold text-stone-900">{s.tracking} #{order.id}</h2>
             <ul className="mt-2 space-y-1 text-sm text-stone-600">
               {order.items.map((item) => (
                 <li key={item.id}>
@@ -169,20 +182,20 @@ export default function CustomerTablePage() {
               ))}
             </ul>
             {order.status === "CANCELLED" ? (
-              <p className="mt-2 font-bold text-red-600">الأوردر اتلغى{order.cancelReason ? `: ${order.cancelReason}` : ""}</p>
+              <p className="mt-2 font-bold text-red-600">{s.cancelled}{order.cancelReason ? `: ${order.cancelReason}` : ""}</p>
             ) : order.status === "SERVED" || order.status === "COMPLETED" ? (
-              <p className="mt-2 text-lg font-extrabold text-green-700">بالهنا والشفا</p>
+              <p className="mt-2 text-lg font-extrabold text-green-700">{s.enjoy}</p>
             ) : (
               <ol className="mt-4 flex items-center">
-                {trackingSteps.map((step, i) => (
+                {trackingSteps.map((step, i) => { const stepLabel = [s.stepNew, s.stepPrep, s.stepReady, s.stepServed][i]; return (
                   <li key={step.status} className="flex flex-1 items-center last:flex-none">
                     <span className="flex flex-col items-center gap-1">
                       <span className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-extrabold ${i <= stepIndex ? "bg-amber-500 text-stone-950" : "bg-stone-100 text-stone-400"}`}>{i + 1}</span>
-                      <span className={`whitespace-nowrap text-[11px] font-bold ${i <= stepIndex ? "text-stone-900" : "text-stone-400"}`}>{step.label}</span>
+                      <span className={`whitespace-nowrap text-[11px] font-bold ${i <= stepIndex ? "text-stone-900" : "text-stone-400"}`}>{stepLabel}</span>
                     </span>
                     {i < trackingSteps.length - 1 && <span className={`mx-1 mb-5 h-1 flex-1 rounded ${i < stepIndex ? "bg-amber-500" : "bg-stone-100"}`} />}
                   </li>
-                ))}
+                ); })}
               </ol>
             )}
           </section>
@@ -219,7 +232,7 @@ export default function CustomerTablePage() {
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
                       <button onClick={() => openCustomize(item)} disabled={!table.sessionOpen}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-950 py-3 font-extrabold text-white shadow-lg transition enabled:hover:bg-stone-800 enabled:active:scale-[0.98] disabled:opacity-40">
-                        <Plus size={18} /> ضيف وعدّل المكونات
+                        <Plus size={18} /> {s.addCustomize}
                       </button>
                     </div>
                   </article>
@@ -254,7 +267,7 @@ export default function CustomerTablePage() {
               ))}
             </ul>
             <label className="mb-3 block">
-              <span className="mb-1 block text-sm font-bold text-stone-700">كود الجلسة من الويتر</span>
+              <span className="mb-1 block text-sm font-bold text-stone-700">{s.sessionCode}</span>
               <input value={sessionCode} inputMode="numeric" maxLength={4} placeholder="4 أرقام"
                 onChange={(e) => setSessionCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
                 className="w-full rounded-2xl border border-stone-200 px-4 py-3 text-center text-xl font-extrabold tracking-[0.4em] outline-none focus:border-amber-500" dir="ltr" />
@@ -262,7 +275,7 @@ export default function CustomerTablePage() {
             <button onClick={sendOrder} disabled={sending || sessionCode.length !== 4}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3.5 text-lg font-extrabold text-stone-950 transition hover:bg-amber-400 disabled:opacity-50">
               <ShoppingBasket size={20} />
-              {sending ? "بيتبعت للمطبخ..." : `ابعت الأوردر · ${egp(totalCents)}`}
+              {sending ? s.sending : `${s.sendOrder} · ${egp(totalCents)}`}
             </button>
           </div>
         </div>
@@ -279,7 +292,7 @@ export default function CustomerTablePage() {
 
             {customizing.ingredients.some((l) => l.isDefault) && (
               <>
-                <h3 className="mb-2 font-bold text-stone-800">شيل اللي مش عاوزه</h3>
+                <h3 className="mb-2 font-bold text-stone-800">{s.removeTitle}</h3>
                 <div className="mb-4 flex flex-wrap gap-2">
                   {customizing.ingredients.filter((l) => l.isDefault).map((l) => {
                     const off = removed.includes(l.ingredientId);
@@ -296,7 +309,7 @@ export default function CustomerTablePage() {
             )}
             {customizing.ingredients.some((l) => !l.isDefault) && (
               <>
-                <h3 className="mb-2 font-bold text-stone-800">زوّد إضافات</h3>
+                <h3 className="mb-2 font-bold text-stone-800">{s.extrasTitle}</h3>
                 <div className="mb-4 flex flex-wrap gap-2">
                   {customizing.ingredients.filter((l) => !l.isDefault).map((l) => {
                     const on = extras.includes(l.ingredientId);
@@ -311,13 +324,13 @@ export default function CustomerTablePage() {
                 </div>
               </>
             )}
-            <label htmlFor="item-note" className="mb-1.5 block text-sm font-semibold text-stone-700">ملحوظة للمطبخ</label>
+            <label htmlFor="item-note" className="mb-1.5 block text-sm font-semibold text-stone-700">{s.note}</label>
             <input id="item-note" value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="مثال: مستوي كويس، من غير شطة"
+              placeholder={s.notePlaceholder}
               className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 outline-none focus:border-amber-500 focus:bg-white" />
             <button onClick={addToCart}
               className="mt-5 w-full rounded-2xl bg-amber-500 py-3 font-extrabold text-stone-950 transition hover:bg-amber-400">
-              ضيف للسلة
+              {s.addToCart}
             </button>
           </div>
         </div>

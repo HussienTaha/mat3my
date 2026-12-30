@@ -1,0 +1,67 @@
+export type CustomerLang = "ar" | "en" | "ru" | "de" | "it";
+
+export const customerLanguages: { code: CustomerLang; label: string; dir: "rtl" | "ltr" }[] = [
+  { code: "ar", label: "العربية", dir: "rtl" },
+  { code: "en", label: "English", dir: "ltr" },
+  { code: "ru", label: "Русский", dir: "ltr" },
+  { code: "de", label: "Deutsch", dir: "ltr" },
+  { code: "it", label: "Italiano", dir: "ltr" },
+];
+
+export const customerStrings: Record<CustomerLang, Record<string, string>> = {
+  ar: {
+    table: "ترابيزة", choose: "اختار أكلك وعدّل المكونات براحتك، والأوردر هيوصل المطبخ على طول",
+    wait: "استنى الويتر يفتح جلستك عشان تقدر تطلب", addCustomize: "ضيف وعدّل المكونات",
+    sessionCode: "كود الجلسة من الويتر", sendOrder: "ابعت الأوردر", sending: "بيتبعت للمطبخ...",
+    tracking: "متابعة أوردر", cancelled: "الأوردر اتلغى", enjoy: "بالهنا والشفا",
+    removeTitle: "شيل اللي مش عاوزه", extrasTitle: "زوّد إضافات", note: "ملحوظة للمطبخ",
+    notePlaceholder: "مثال: مستوي كويس، من غير شطة", addToCart: "ضيف للسلة",
+    sent: "وصل المطبخ، بالهنا والشفا", orderWord: "الأوردر رقم",
+    stepNew: "وصل المطبخ", stepPrep: "بيتحضر", stepReady: "جاهز", stepServed: "وصل ترابيزتك",
+    badCode: "الكود ده مش شغال", badCodeHelp: "اطلب من الويتر يساعدك، أو امسح الكود اللي على الترابيزة تاني.",
+  },
+  en: {
+    table: "Table", choose: "Choose your food and customize the ingredients, your order goes straight to the kitchen",
+    wait: "Please wait for the waiter to open your session so you can order", addCustomize: "Add & customize",
+    sessionCode: "Session code from the waiter", sendOrder: "Send order", sending: "Sending to kitchen...",
+    tracking: "Tracking order", cancelled: "Order cancelled", enjoy: "Enjoy your meal",
+    removeTitle: "Remove what you don't want", extrasTitle: "Add extras", note: "Note for the kitchen",
+    notePlaceholder: "Example: well done, no spicy", addToCart: "Add to cart",
+    sent: "reached the kitchen, enjoy your meal", orderWord: "Order",
+    stepNew: "In kitchen", stepPrep: "Preparing", stepReady: "Ready", stepServed: "At your table",
+    badCode: "This code is not working", badCodeHelp: "Ask the waiter for help, or scan the table code again.",
+  },
+  ru: {
+    table: "Стол", choose: "Выберите блюда и настройте ингредиенты, заказ сразу попадёт на кухню",
+    wait: "Подождите, пока официант откроет вашу сессию", addCustomize: "Добавить и настроить",
+    sessionCode: "Код сессии от официанта", sendOrder: "Отправить заказ", sending: "Отправка на кухню...",
+    tracking: "Статус заказа", cancelled: "Заказ отменён", enjoy: "Приятного аппетита",
+    removeTitle: "Убрать лишнее", extrasTitle: "Добавить extras", note: "Комментарий для кухни",
+    notePlaceholder: "Например: хорошо прожарено, без острого", addToCart: "В корзину",
+    sent: "получен кухней, приятного аппетита", orderWord: "Заказ",
+    stepNew: "На кухне", stepPrep: "Готовится", stepReady: "Готово", stepServed: "У вашего стола",
+    badCode: "Этот код не работает", badCodeHelp: "Попросите официанта помочь или отсканируйте код снова.",
+  },
+  de: {
+    table: "Tisch", choose: "Wählen Sie Ihr Essen und passen Sie die Zutaten an, die Bestellung geht direkt in die Küche",
+    wait: "Bitte warten Sie, bis der Kellner Ihre Sitzung öffnet", addCustomize: "Hinzufügen & anpassen",
+    sessionCode: "Sitzungscode vom Kellner", sendOrder: "Bestellung senden", sending: "Wird an die Küche gesendet...",
+    tracking: "Bestellstatus", cancelled: "Bestellung storniert", enjoy: "Guten Appetit",
+    removeTitle: "Entfernen, was Sie nicht möchten", extrasTitle: "Extras hinzufügen", note: "Notiz für die Küche",
+    notePlaceholder: "Beispiel: gut durch, nicht scharf", addToCart: "In den Warenkorb",
+    sent: "in der Küche angekommen, guten Appetit", orderWord: "Bestellung",
+    stepNew: "In der Küche", stepPrep: "Wird zubereitet", stepReady: "Fertig", stepServed: "An Ihrem Tisch",
+    badCode: "Dieser Code funktioniert nicht", badCodeHelp: "Bitten Sie den Kellner um Hilfe oder scannen Sie den Code erneut.",
+  },
+  it: {
+    table: "Tavolo", choose: "Scegli i tuoi piatti e personalizza gli ingredienti, l'ordine va subito in cucina",
+    wait: "Attendi che il cameriere apra la tua sessione per ordinare", addCustomize: "Aggiungi e personalizza",
+    sessionCode: "Codice sessione dal cameriere", sendOrder: "Invia ordine", sending: "Invio in cucina...",
+    tracking: "Stato ordine", cancelled: "Ordine annullato", enjoy: "Buon appetito",
+    removeTitle: "Rimuovi ciò che non vuoi", extrasTitle: "Aggiungi extra", note: "Nota per la cucina",
+    notePlaceholder: "Esempio: ben cotto, non piccante", addToCart: "Aggiungi al carrello",
+    sent: "arrivato in cucina, buon appetito", orderWord: "Ordine",
+    stepNew: "In cucina", stepPrep: "In preparazione", stepReady: "Pronto", stepServed: "Al tuo tavolo",
+    badCode: "Questo codice non funziona", badCodeHelp: "Chiedi aiuto al cameriere o scansiona di nuovo il codice.",
+  },
+};
