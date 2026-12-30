@@ -56,6 +56,11 @@ export default function CashierPage() {
 
   async function pay(method: "CASH" | "CARD") {
     if (!bill || !totals) return;
+    const pending = bill.orders.filter((o) => ["NEW", "PREPARING", "READY"].includes(o.status));
+    if (pending.length > 0) {
+      toast("error", "لسه فيه أوردرات في المطبخ، استنى لما تتقدم للزبون الأول");
+      return;
+    }
     if (bill.orders.length === 0 || totals.totalCents <= 0) {
       toast("error", "الترابيزة دي لسه مفيش عليها أوردرات، استنى الزبون يطلب الأول");
       return;

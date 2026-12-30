@@ -27,6 +27,7 @@ const arabicMessages: Record<string, string> = {
   "Invalid credentials": "اسم المستخدم أو كلمة المرور غلط",
   "Stock cannot go below zero": "الكمية أكبر من اللي في المخزون",
   "Table session is not open": "جلسة الترابيزة مش مفتوحة، كلم الويتر",
+  "Orders still in kitchen, wait until served": "لسه فيه أوردرات في المطبخ، استنى لما تتقدم للزبون الأول",
   "Session code is required or wrong": "كود الجلسة غلط، اطلبه من الويتر اللي فتح الترابيزة",
   "No orders on this table yet": "الترابيزة دي لسه مفيش عليها أوردرات، استنى الزبون يطلب الأول",
   "Table has unpaid orders, pay from cashier first": "الترابيزة عليها أوردرات لسه ما اتدفعتش، ادفع من الكاشير الأول",

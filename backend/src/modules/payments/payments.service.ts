@@ -55,6 +55,10 @@ export const paymentsService = {
     if (bill.orders.length === 0 || bill.subtotalCents <= 0) {
       throw new AppError(400, "No orders on this table yet");
     }
+    const pending = bill.orders.filter((o) => ["NEW", "PREPARING", "READY"].includes(o.status));
+    if (pending.length > 0) {
+      throw new AppError(409, "Orders still in kitchen, wait until served");
+    }
     const totals = computeBill(bill.subtotalCents, dto.discountPercent, bill.settings.taxPercent, bill.settings.servicePercent);
     const paid = dto.payments.reduce((sum, p) => sum + p.amountCents, 0);
     if (paid !== totals.totalCents) throw new AppError(400, "Payments must equal the invoice total");
