@@ -10,7 +10,7 @@ export interface ItemIngredient {
   ingredient: { id: number; name: string; nameTranslations?: NameTranslations };
 }
 export interface MenuItem {
-  id: number; categoryId: number; name: string; description: string | null;
+  id: number; categoryId: number; name: string; nameTranslations?: NameTranslations; description: string | null;
   priceCents: number; imageUrl: string | null; isAvailable: boolean;
   isArchived: boolean; sortOrder: number;
   category: { id: number; name: string; nameTranslations?: NameTranslations };
