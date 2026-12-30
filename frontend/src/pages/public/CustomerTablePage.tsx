@@ -240,6 +240,20 @@ export default function CustomerTablePage() {
                         <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
+                      {(item.isBestSeller || (item.orderedThisMonth ?? 0) > 0) && (
+                        <div className="mt-2 flex flex-wrap items-center gap-2">
+                          {item.isBestSeller && (
+                            <span className="price-shine rounded-full bg-gradient-to-l from-amber-400 to-amber-600 px-3 py-1 text-xs font-extrabold text-stone-950 shadow">
+                              ★ {s.bestSeller}
+                            </span>
+                          )}
+                          {(item.orderedThisMonth ?? 0) > 0 && (
+                            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600">
+                              {item.orderedThisMonth}× {s.orderedMonth}
+                            </span>
+                          )}
+                        </div>
+                      )}
                       <button onClick={() => openCustomize(item)} disabled={!table.sessionOpen}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-950 py-3 font-extrabold text-white shadow-lg transition enabled:hover:bg-stone-800 enabled:active:scale-[0.98] disabled:opacity-40">
                         <Plus size={18} /> {s.addCustomize}

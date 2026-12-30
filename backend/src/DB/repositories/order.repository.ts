@@ -5,6 +5,16 @@ const orderInclude = {
 };
 
 export const orderRepository = {
+  async monthlyItemCounts() {
+    const now = new Date();
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    const rows = await prisma.orderItem.groupBy({
+      by: ["menuItemId"],
+      where: { order: { status: { not: "CANCELLED" }, createdAt: { gte: start } } },
+      _sum: { quantity: true },
+    });
+    return new Map(rows.map((r) => [r.menuItemId, r._sum.quantity ?? 0]));
+  },
   async list(status: string | undefined, page: number, limit: number, date?: string) {
     const where: Record<string, unknown> = status ? { status: status as never } : {};
     if (date) {

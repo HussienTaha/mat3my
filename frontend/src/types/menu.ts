@@ -14,5 +14,7 @@ export interface MenuItem {
   isArchived: boolean; sortOrder: number;
   category: { id: number; name: string };
   ingredients: ItemIngredient[];
+  orderedThisMonth?: number;
+  isBestSeller?: boolean;
 }
 export const egp = (cents: number) => `${(cents / 100).toFixed(2)} ج.م`;

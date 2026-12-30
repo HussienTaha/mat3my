@@ -18,7 +18,7 @@ export const customerStrings: Record<CustomerLang, Record<string, string>> = {
     notePlaceholder: "مثال: مستوي كويس، من غير شطة", addToCart: "ضيف للسلة",
     sent: "وصل المطبخ، بالهنا والشفا", orderWord: "الأوردر رقم",
     stepNew: "وصل المطبخ", stepPrep: "بيتحضر", stepReady: "جاهز", stepServed: "وصل ترابيزتك",
-    badCode: "الكود ده مش شغال", badCodeHelp: "اطلب من الويتر يساعدك، أو امسح الكود اللي على الترابيزة تاني.",
+    bestSeller: "الأكثر مبيعًا", orderedMonth: "اتطلب الشهر ده", badCode: "الكود ده مش شغال", badCodeHelp: "اطلب من الويتر يساعدك، أو امسح الكود اللي على الترابيزة تاني.",
   },
   en: {
     table: "Table", choose: "Choose your food and customize the ingredients, your order goes straight to the kitchen",
@@ -29,7 +29,7 @@ export const customerStrings: Record<CustomerLang, Record<string, string>> = {
     notePlaceholder: "Example: well done, no spicy", addToCart: "Add to cart",
     sent: "reached the kitchen, enjoy your meal", orderWord: "Order",
     stepNew: "In kitchen", stepPrep: "Preparing", stepReady: "Ready", stepServed: "At your table",
-    badCode: "This code is not working", badCodeHelp: "Ask the waiter for help, or scan the table code again.",
+    bestSeller: "Best Seller", orderedMonth: "ordered this month", badCode: "This code is not working", badCodeHelp: "Ask the waiter for help, or scan the table code again.",
   },
   ru: {
     table: "Стол", choose: "Выберите блюда и настройте ингредиенты, заказ сразу попадёт на кухню",
@@ -40,7 +40,7 @@ export const customerStrings: Record<CustomerLang, Record<string, string>> = {
     notePlaceholder: "Например: хорошо прожарено, без острого", addToCart: "В корзину",
     sent: "получен кухней, приятного аппетита", orderWord: "Заказ",
     stepNew: "На кухне", stepPrep: "Готовится", stepReady: "Готово", stepServed: "У вашего стола",
-    badCode: "Этот код не работает", badCodeHelp: "Попросите официанта помочь или отсканируйте код снова.",
+    bestSeller: "Хит продаж", orderedMonth: "заказов в этом месяце", badCode: "Этот код не работает", badCodeHelp: "Попросите официанта помочь или отсканируйте код снова.",
   },
   de: {
     table: "Tisch", choose: "Wählen Sie Ihr Essen und passen Sie die Zutaten an, die Bestellung geht direkt in die Küche",
@@ -51,7 +51,7 @@ export const customerStrings: Record<CustomerLang, Record<string, string>> = {
     notePlaceholder: "Beispiel: gut durch, nicht scharf", addToCart: "In den Warenkorb",
     sent: "in der Küche angekommen, guten Appetit", orderWord: "Bestellung",
     stepNew: "In der Küche", stepPrep: "Wird zubereitet", stepReady: "Fertig", stepServed: "An Ihrem Tisch",
-    badCode: "Dieser Code funktioniert nicht", badCodeHelp: "Bitten Sie den Kellner um Hilfe oder scannen Sie den Code erneut.",
+    bestSeller: "Bestseller", orderedMonth: "diesen Monat bestellt", badCode: "Dieser Code funktioniert nicht", badCodeHelp: "Bitten Sie den Kellner um Hilfe oder scannen Sie den Code erneut.",
   },
   it: {
     table: "Tavolo", choose: "Scegli i tuoi piatti e personalizza gli ingredienti, l'ordine va subito in cucina",
@@ -62,6 +62,6 @@ export const customerStrings: Record<CustomerLang, Record<string, string>> = {
     notePlaceholder: "Esempio: ben cotto, non piccante", addToCart: "Aggiungi al carrello",
     sent: "arrivato in cucina, buon appetito", orderWord: "Ordine",
     stepNew: "In cucina", stepPrep: "In preparazione", stepReady: "Pronto", stepServed: "Al tuo tavolo",
-    badCode: "Questo codice non funziona", badCodeHelp: "Chiedi aiuto al cameriere o scansiona di nuovo il codice.",
+    bestSeller: "Più venduto", orderedMonth: "ordinato questo mese", badCode: "Questo codice non funziona", badCodeHelp: "Chiedi aiuto al cameriere o scansiona di nuovo il codice.",
   },
 };

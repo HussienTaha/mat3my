@@ -24,14 +24,25 @@ export const ordersService = {
   async publicMenu(token: string) {
     const table = await tableRepository.findByToken(token);
     if (!table || table.isArchived) throw new AppError(404, "Table not found");
-    const [categories, paged] = await Promise.all([
+    const [categories, paged, counts] = await Promise.all([
       menuRepository.listCategories(false),
       menuRepository.listItems(false, 1, 50),
+      orderRepository.monthlyItemCounts(),
     ]);
+    const available = paged.items.filter((i) => i.isAvailable);
+    const ranked = [...available]
+      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
+      .filter((i) => (counts.get(i.id) ?? 0) > 0)
+      .slice(0, 3)
+      .map((i) => i.id);
     return {
       table: { number: table.number, name: table.name, sessionOpen: table.sessions.length > 0 },
       categories,
-      items: paged.items.filter((i) => i.isAvailable),
+      items: available.map((i) => ({
+        ...i,
+        orderedThisMonth: counts.get(i.id) ?? 0,
+        isBestSeller: ranked.includes(i.id),
+      })),
     };
   },
 
