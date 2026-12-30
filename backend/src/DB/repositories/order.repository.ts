@@ -1,6 +1,7 @@
 import { prisma } from "../prisma.js";
 
 const orderInclude = {
+  invoice: { select: { id: true, status: true } },
   items: { include: { modifiers: true }, orderBy: { id: "asc" as const } },
 };
 

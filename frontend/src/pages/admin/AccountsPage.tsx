@@ -5,7 +5,14 @@ import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../component
 import { api } from "../../api/client";
 import { egp } from "../../types/menu";
 
+interface ChannelAccounts {
+  invoiceCount: number; cancelledCount: number; subtotalCents: number; discountCents: number;
+  taxCents: number; serviceCents: number; deliveryFeeCents: number; totalCents: number;
+  cashCents: number; cardCents: number;
+  invoices: DailyAccounts["invoices"];
+}
 interface DailyAccounts {
+  channels?: { hall: ChannelAccounts; delivery: ChannelAccounts };
   date: string;
   invoiceCount: number;
   cancelledCount: number;
@@ -17,13 +24,14 @@ interface DailyAccounts {
   cashCents: number;
   cardCents: number;
   invoices: {
-    id: number; tableId: number | null; totalCents: number; discountCents: number;
+    id: number; tableId: number | null; orderId?: number | null; channel?: string; totalCents: number; discountCents: number;
     status: string; createdAt: string;
     payments: { id: number; method: string; amountCents: number }[];
   }[];
 }
 
 export default function AccountsPage() {
+  const [tab, setTab] = useState<"hall" | "delivery">("hall");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [data, setData] = useState<DailyAccounts | null>(null);
   const [loading, setLoading] = useState(true);
@@ -41,15 +49,17 @@ export default function AccountsPage() {
       .finally(() => setLoading(false));
   }, [date, toast]);
 
-  const stats = data ? [
-    { label: "إجمالي اليوم", value: egp(data.totalCents) },
-    { label: "كاش", value: egp(data.cashCents) },
-    { label: "كارت", value: egp(data.cardCents) },
-    { label: "عدد الفواتير", value: String(data.invoiceCount) },
-    { label: "قبل الضريبة والخدمة", value: egp(data.subtotalCents) },
-    { label: "خصومات", value: egp(data.discountCents) },
-    { label: "ضريبة", value: egp(data.taxCents) },
-    { label: "خدمة", value: egp(data.serviceCents) },
+  const channel = data?.channels?.[tab];
+  const view = channel ?? data;
+  const stats = view ? [
+    { label: "إجمالي اليوم", value: egp(view.totalCents) },
+    { label: "كاش", value: egp(view.cashCents) },
+    { label: "كارت", value: egp(view.cardCents) },
+    { label: "عدد الفواتير", value: String(view.invoiceCount) },
+    { label: "قبل الضريبة والخدمة", value: egp(view.subtotalCents) },
+    { label: "خصومات", value: egp(view.discountCents) },
+    { label: "ضريبة", value: egp(view.taxCents) },
+    { label: "خدمة", value: egp(view.serviceCents) },
   ] : [];
 
   return (
@@ -69,8 +79,12 @@ export default function AccountsPage() {
         </label>
       </header>
 
-      {loading ? <PageSpinner /> : !data || data.invoices.length === 0 ? (
-        <EmptyState message="مفيش فواتير في اليوم ده." />
+      <div className="flex gap-2">
+        <button onClick={() => setTab("hall")} className={`rounded-full px-5 py-2.5 font-extrabold ${tab === "hall" ? "bg-amber-500 text-stone-950" : "bg-white text-stone-700 ring-1 ring-stone-200"}`}>حساب الصالة</button>
+        <button onClick={() => setTab("delivery")} className={`rounded-full px-5 py-2.5 font-extrabold ${tab === "delivery" ? "bg-amber-500 text-stone-950" : "bg-white text-stone-700 ring-1 ring-stone-200"}`}>حساب الدليفري والتيك أواي</button>
+      </div>
+      {loading ? <PageSpinner /> : !view || view.invoices.length === 0 ? (
+        <EmptyState message={tab === "hall" ? "مفيش فواتير صالة في اليوم ده." : "مفيش فواتير دليفري أو تيك أواي في اليوم ده."} />
       ) : (
         <>
           <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -86,7 +100,7 @@ export default function AccountsPage() {
               <thead className="bg-stone-50 text-stone-500">
                 <tr>
                   <th className="p-3 text-start">فاتورة</th>
-                  <th className="p-3 text-start">ترابيزة</th>
+                  <th className="p-3 text-start">{tab === "hall" ? "ترابيزة" : "أوردر"}</th>
                   <th className="p-3 text-start">الوقت</th>
                   <th className="p-3 text-start">الدفع</th>
                   <th className="p-3 text-start">الإجمالي</th>
@@ -94,10 +108,10 @@ export default function AccountsPage() {
                 </tr>
               </thead>
               <tbody>
-                {data.invoices.map((invoice) => (
+                {view.invoices.map((invoice) => (
                   <tr key={invoice.id} className="border-t border-stone-100">
                     <td className="p-3 font-bold">#{invoice.id}</td>
-                    <td className="p-3">{invoice.tableId ?? "-"}</td>
+                    <td className="p-3">{tab === "hall" ? (invoice.tableId ?? "-") : (invoice.orderId ? `#${invoice.orderId}` : "-")}</td>
                     <td className="p-3">{new Date(invoice.createdAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}</td>
                     <td className="p-3">{invoice.payments.map((p) => p.method === "CASH" ? "كاش" : "كارت").join(" + ")}</td>
                     <td className="p-3 font-extrabold text-amber-700">{egp(invoice.totalCents)}</td>

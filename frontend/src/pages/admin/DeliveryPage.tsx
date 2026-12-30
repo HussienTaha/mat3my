@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Bike, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { apiErrorMessage } from "../../api/client";
+import { api, apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
 import { menuService } from "../../services/menu.service";
 import { ordersService, type CartLineInput } from "../../services/orders.service";
@@ -107,6 +107,14 @@ export default function DeliveryPage() {
     } catch (err) { toast("error", apiErrorMessage(err)); }
   }
 
+  async function pay(order: Order, method: "CASH" | "CARD") {
+    try {
+      await api.post(`/payments/orders/${order.id}/pay`, { method });
+      toast("success", `الأوردر #${order.id} اتدفع ${method === "CASH" ? "كاش" : "كارت"} ودخل خزنة الدليفري والتيك أواي`);
+      await load();
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+  }
+
   const inputClass = "w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 outline-none focus:border-amber-500 focus:bg-white";
   if (loading) return <PageSpinner />;
 
@@ -192,11 +200,21 @@ export default function DeliveryPage() {
             </ul>
             <div className="mt-3 flex items-center justify-between">
               <b className="text-amber-700">{egp(order.totalCents)}{(order.deliveryFeeCents ?? 0) > 0 ? ` (شامل توصيل ${egp(order.deliveryFeeCents ?? 0)})` : ""}</b>
+              <span className="flex flex-wrap gap-2">
+              {order.invoice ? (
+                <span className="rounded-xl bg-green-100 px-4 py-2 font-extrabold text-green-800">مدفوع ✓</span>
+              ) : order.status !== "CANCELLED" && (
+                <>
+                  <button onClick={() => pay(order, "CASH")} className="rounded-xl bg-stone-950 px-4 py-2 font-extrabold text-white">ادفع كاش</button>
+                  <button onClick={() => pay(order, "CARD")} className="rounded-xl bg-stone-100 px-4 py-2 font-extrabold">ادفع كارت</button>
+                </>
+              )}
               {!["COMPLETED", "CANCELLED"].includes(order.status) && (
                 <button onClick={() => advance(order)} className="rounded-xl bg-amber-500 px-4 py-2 font-extrabold text-stone-950">
                   {order.status === "NEW" ? "بدأ التحضير" : order.status === "PREPARING" ? "جاهز" : order.status === "READY" ? (order.type === "DELIVERY" ? "خرج للتوصيل" : "اتسلم للزبون") : "اقفل الأوردر"}
                 </button>
               )}
+              </span>
             </div>
           </article>
         ))}

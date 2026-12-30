@@ -14,6 +14,7 @@ paymentsRouter.patch("/settings", managers, asyncHandler(paymentsController.upda
 paymentsRouter.post("/settings/logo", managers, uploadItemImage, asyncHandler(paymentsController.uploadLogo));
 paymentsRouter.get("/tables/:id/bill", cashierUp, asyncHandler(paymentsController.tableBill));
 paymentsRouter.post("/tables/:id/pay", cashierUp, asyncHandler(paymentsController.payTable));
+paymentsRouter.post("/orders/:id/pay", authorize("ADMIN", "MANAGER", "CASHIER", "WAITER"), asyncHandler(paymentsController.payOrder));
 paymentsRouter.get("/invoices", cashierUp, asyncHandler(paymentsController.listInvoices));
 paymentsRouter.get("/accounts/daily", managers, asyncHandler(paymentsController.dailyAccounts));
 paymentsRouter.post("/invoices/:id/cancel", managers, asyncHandler(paymentsController.cancelInvoice));

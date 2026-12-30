@@ -65,6 +65,10 @@ export async function reportSummary(req: AuthRequest, res: Response) {
       serviceCents: invoices.reduce((s, i) => s + i.serviceCents, 0),
       cashCents: invoices.flatMap((i) => i.payments).filter((p) => p.method === "CASH" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0),
       cardCents: invoices.flatMap((i) => i.payments).filter((p) => p.method === "CARD" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0),
+      channels: {
+        hall: { invoiceCount: invoices.filter((i) => (i.channel ?? "HALL") === "HALL").length, totalCents: invoices.filter((i) => (i.channel ?? "HALL") === "HALL").reduce((s, i) => s + i.totalCents, 0) },
+        delivery: { invoiceCount: invoices.filter((i) => i.channel === "DELIVERY_TAKEAWAY").length, totalCents: invoices.filter((i) => i.channel === "DELIVERY_TAKEAWAY").reduce((s, i) => s + i.totalCents, 0) },
+      },
       byDay: [...byDay].map(([day, cents]) => ({ day, totalCents: cents })),
       byHour: byHour.map((cents, hour) => ({ hour, totalCents: cents })),
       topItems: [...top.values()].sort((a, b) => b.qty - a.qty).slice(0, 10),

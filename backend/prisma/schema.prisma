@@ -200,6 +200,7 @@ model Order {
   cancelReason String?     @map("cancel_reason")
   trackingToken String?    @unique @map("tracking_token")
   items        OrderItem[]
+  invoice      Invoice?
   createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
   updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -263,6 +264,10 @@ model Invoice {
   id              Int       @id @default(autoincrement())
   sessionId       Int?      @map("session_id")
   tableId         Int?      @map("table_id")
+  orderId         Int?      @unique @map("order_id")
+  order           Order?    @relation(fields: [orderId], references: [id])
+  channel         String    @default("HALL")
+  deliveryFeeCents Int      @default(0) @map("delivery_fee_cents")
   subtotalCents   Int       @map("subtotal_cents")
   discountCents   Int       @default(0) @map("discount_cents")
   taxCents        Int       @map("tax_cents")

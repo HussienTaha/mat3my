@@ -64,6 +64,23 @@ export const paymentRepository = {
       return invoice;
     });
   },
+  orderById(id: number) {
+    return prisma.order.findUnique({ where: { id }, include: { items: true } });
+  },
+  invoiceForOrder(orderId: number) {
+    return prisma.invoice.findUnique({ where: { orderId } });
+  },
+  async payOrder(data: { orderId: number; subtotalCents: number; deliveryFeeCents: number; totalCents: number; shiftId?: number; method: string }) {
+    return prisma.invoice.create({
+      data: {
+        orderId: data.orderId, channel: "DELIVERY_TAKEAWAY",
+        subtotalCents: data.subtotalCents, discountCents: 0, taxCents: 0, serviceCents: 0,
+        deliveryFeeCents: data.deliveryFeeCents, totalCents: data.totalCents,
+        payments: { create: [{ method: data.method, amountCents: data.totalCents, shiftId: data.shiftId }] },
+      },
+      include: { payments: true },
+    });
+  },
   listInvoices(page: number, limit: number) {
     return prisma.$transaction([
       prisma.invoice.findMany({

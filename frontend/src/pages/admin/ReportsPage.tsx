@@ -8,6 +8,7 @@ interface Report {
   invoiceCount: number; totalCents: number; averageCents: number;
   discountCents: number; taxCents: number; serviceCents: number;
   cashCents: number; cardCents: number;
+  channels?: { hall: { invoiceCount: number; totalCents: number }; delivery: { invoiceCount: number; totalCents: number } };
   byDay: { day: string; totalCents: number }[];
   byHour: { hour: number; totalCents: number }[];
   topItems: { name: string; qty: number; revenueCents: number }[];
@@ -95,6 +96,8 @@ export default function ReportsPage() {
               { label: "إجمالي المبيعات", value: egp(report.totalCents) },
               { label: "عدد الفواتير", value: String(report.invoiceCount) },
               { label: "متوسط الفاتورة", value: egp(report.averageCents) },
+              { label: "خزنة الصالة", value: egp(report.channels?.hall.totalCents ?? 0) },
+              { label: "خزنة الدليفري والتيك أواي", value: egp(report.channels?.delivery.totalCents ?? 0) },
               { label: "كاش / كارت", value: `${egp(report.cashCents)} / ${egp(report.cardCents)}` },
               { label: "خصومات", value: egp(report.discountCents) },
               { label: "ضريبة", value: egp(report.taxCents) },

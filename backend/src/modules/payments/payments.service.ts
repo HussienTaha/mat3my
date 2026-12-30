@@ -83,6 +83,24 @@ export const paymentsService = {
     return invoice;
   },
 
+  async payOrder(actor: AuthUser, orderId: number, method: "CASH" | "CARD") {
+    const order = await paymentRepository.orderById(orderId);
+    if (!order) throw new AppError(404, "Order not found");
+    if (order.type === "DINE_IN") throw new AppError(400, "Hall orders are paid from the cashier screen");
+    if (order.status === "CANCELLED") throw new AppError(409, "Order is cancelled");
+    if (await paymentRepository.invoiceForOrder(orderId)) throw new AppError(409, "Order already paid");
+    const shift = await paymentRepository.openShiftFor(actor.id);
+    try {
+      return await paymentRepository.payOrder({
+        orderId, subtotalCents: order.totalCents - order.deliveryFeeCents,
+        deliveryFeeCents: order.deliveryFeeCents, totalCents: order.totalCents,
+        shiftId: shift?.id, method,
+      });
+    } catch {
+      throw new AppError(409, "Order already paid");
+    }
+  },
+
   async dailyAccounts(date: string) {
     const start = new Date(`${date}T00:00:00`);
     const end = new Date(start.getTime() + 24 * 60 * 60 * 1000);
@@ -91,8 +109,25 @@ export const paymentsService = {
     const sum = (fn: (i: (typeof paid)[number]) => number) => paid.reduce((s, i) => s + fn(i), 0);
     const cashCents = paid.flatMap((i) => i.payments).filter((p) => p.method === "CASH" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0);
     const cardCents = paid.flatMap((i) => i.payments).filter((p) => p.method === "CARD" && p.status === "COMPLETED").reduce((s, p) => s + p.amountCents, 0);
+    const channelStats = (channel: string) => {
+      const list = invoices.filter((i) => (i.channel ?? "HALL") === channel);
+      const paidList = list.filter((i) => i.status === "PAID");
+      const csum = (fn: (i: (typeof paidList)[number]) => number) => paidList.reduce((x, i) => x + fn(i), 0);
+      const pays = paidList.flatMap((i) => i.payments).filter((x) => x.status === "COMPLETED");
+      return {
+        invoiceCount: paidList.length, cancelledCount: list.length - paidList.length,
+        subtotalCents: csum((i) => i.subtotalCents), discountCents: csum((i) => i.discountCents),
+        taxCents: csum((i) => i.taxCents), serviceCents: csum((i) => i.serviceCents),
+        deliveryFeeCents: csum((i) => i.deliveryFeeCents ?? 0),
+        totalCents: csum((i) => i.totalCents),
+        cashCents: pays.filter((x) => x.method === "CASH").reduce((x, y) => x + y.amountCents, 0),
+        cardCents: pays.filter((x) => x.method === "CARD").reduce((x, y) => x + y.amountCents, 0),
+        invoices: list,
+      };
+    };
     return {
       date,
+      channels: { hall: channelStats("HALL"), delivery: channelStats("DELIVERY_TAKEAWAY") },
       invoiceCount: paid.length,
       cancelledCount: invoices.length - paid.length,
       subtotalCents: sum((i) => i.subtotalCents),

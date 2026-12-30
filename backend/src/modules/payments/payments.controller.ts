@@ -3,7 +3,7 @@ import { AppError } from "../../utils/AppError.js";
 import type { AuthRequest } from "../../utils/request.types.js";
 import { paymentsService } from "./payments.service.js";
 import {
-  cancelInvoiceSchema, closeShiftSchema, openShiftSchema, paySessionSchema, settingsSchema,
+  cancelInvoiceSchema, closeShiftSchema, openShiftSchema, payOrderSchema, paySessionSchema, settingsSchema,
 } from "./payments.validation.js";
 
 function idParam(req: AuthRequest): number {
@@ -24,6 +24,11 @@ export async function tableBill(req: AuthRequest, res: Response) {
 }
 export async function payTable(req: AuthRequest, res: Response) {
   const invoice = await paymentsService.pay(req.user!, idParam(req), paySessionSchema.parse(req.body));
+  res.status(201).json({ success: true, data: invoice });
+}
+export async function payOrder(req: AuthRequest, res: Response) {
+  const dto = payOrderSchema.parse(req.body);
+  const invoice = await paymentsService.payOrder(req.user!, idParam(req), dto.method);
   res.status(201).json({ success: true, data: invoice });
 }
 export async function listInvoices(req: AuthRequest, res: Response) {

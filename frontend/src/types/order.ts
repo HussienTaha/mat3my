@@ -29,6 +29,7 @@ export interface Order {
   note: string | null;
   cancelReason: string | null;
   trackingToken: string | null;
+  invoice?: { id: number; status: string } | null;
   items: OrderItem[];
   createdAt: string;
 }

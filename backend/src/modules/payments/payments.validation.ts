@@ -17,3 +17,5 @@ export const settingsSchema = z.object({
   servicePercent: z.number().int().min(0).max(100),
 });
 export const cancelInvoiceSchema = z.object({ reason: z.string().trim().min(1).max(300) });
+
+export const payOrderSchema = z.object({ method: z.enum(["CASH", "CARD"]) });
