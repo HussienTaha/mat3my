@@ -51,7 +51,7 @@ export default function CashierPage() {
     const after = bill.subtotalCents - discountCents;
     const taxCents = Math.round((after * bill.settings.taxPercent) / 100);
     const serviceCents = Math.round((after * bill.settings.servicePercent) / 100);
-    return { discountCents, taxCents, serviceCents, totalCents: after + taxCents + serviceCents };
+    return { subtotalCents: bill.subtotalCents, discountCents, taxCents, serviceCents, totalCents: after + taxCents + serviceCents };
   })() : null;
 
   async function pay(method: "CASH" | "CARD") {
