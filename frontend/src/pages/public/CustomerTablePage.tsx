@@ -41,6 +41,7 @@ export default function CustomerTablePage() {
   const [error, setError] = useState("");
   const [sessionCode, setSessionCode] = useState(() => sessionStorage.getItem(`session-code-${token}`) ?? "");
   const [lang, setLang] = useState<CustomerLang>(() => (localStorage.getItem("customer-lang") as CustomerLang) || "ar");
+  const [langOpen, setLangOpen] = useState(false);
   const s = customerStrings[lang];
   const dir = customerLanguages.find((l) => l.code === lang)?.dir ?? "rtl";
   function changeLang(next: CustomerLang) { setLang(next); localStorage.setItem("customer-lang", next); }
@@ -135,13 +136,22 @@ export default function CustomerTablePage() {
         {brand.logoUrl && (
           <img src={brand.logoUrl} alt="لوجو المطعم" className="customer-logo mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
         )}
-        <div className="mb-4 flex flex-wrap justify-center gap-1.5">
-          {customerLanguages.map((l) => (
-            <button key={l.code} onClick={() => changeLang(l.code)}
-              className={`rounded-full px-3.5 py-1.5 text-sm font-extrabold transition ${lang === l.code ? "bg-amber-500 text-stone-950 shadow-lg shadow-amber-500/30" : "bg-white/10 text-stone-200 hover:bg-white/20"}`}>
-              {l.label}
-            </button>
-          ))}
+        <div className="relative mb-4 flex justify-center">
+          <button onClick={() => setLangOpen((v) => !v)}
+            className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-extrabold text-stone-100 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
+            {customerLanguages.find((l) => l.code === lang)?.label}
+            <span className={`text-xs transition-transform ${langOpen ? "rotate-180" : ""}`}>▾</span>
+          </button>
+          {langOpen && (
+            <div className="absolute top-full z-40 mt-2 w-44 overflow-hidden rounded-2xl bg-white text-stone-800 shadow-2xl ring-1 ring-stone-100">
+              {customerLanguages.map((l) => (
+                <button key={l.code} onClick={() => { changeLang(l.code); setLangOpen(false); }}
+                  className={`block w-full px-4 py-2.5 text-start text-sm font-extrabold transition hover:bg-amber-50 ${lang === l.code ? "bg-amber-100 text-amber-900" : ""}`}>
+                  {l.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
         <p className="mt-3 text-sm font-bold tracking-wide text-amber-400">{brand.name}</p>
         <h1 className="mt-1 text-3xl font-extrabold">{s.table} {table.number}</h1>
