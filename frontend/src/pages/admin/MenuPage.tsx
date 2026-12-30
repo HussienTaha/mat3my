@@ -445,31 +445,32 @@ export default function MenuPage() {
                       <span className="font-bold text-stone-900">{g.name}</span>
                     </label>
                     {link && (
-                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      <div className="mt-3 space-y-3">
                         <label className="block">
                           <span className="mb-1 block text-xs font-bold text-stone-600">نوع المكون</span>
                           <select value={link.isDefault ? "default" : "extra"}
                             onChange={(e) => setLinks({ ...links, [g.id]: { ...link, isDefault: e.target.value === "default" } })}
-                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
-                            <option value="default">افتراضي، الزبون يقدر يشيله</option>
-                            <option value="extra">إضافة مدفوعة، الزبون يقدر يزودها</option>
+                            className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-sm">
+                            <option value="default">افتراضي — الزبون يقدر يشيله</option>
+                            <option value="extra">إضافة مدفوعة — الزبون يقدر يزودها</option>
                           </select>
-                          <span className="mt-1 block text-[11px] text-stone-400">الافتراضي داخل في سعر الصنف، والإضافة بسعر زيادة.</span>
                         </label>
-                        <label className="block">
-                          <span className="mb-1 block text-xs font-bold text-stone-600">سعر الإضافة (ج.م)</span>
-                          <input type="number" min="0" step="0.01" dir="ltr" value={link.extraPrice} disabled={link.isDefault}
-                            onChange={(e) => setLinks({ ...links, [g.id]: { ...link, extraPrice: e.target.value } })}
-                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-left text-sm disabled:bg-stone-100 disabled:text-stone-400" aria-label="سعر الإضافة بالجنيه" />
-                          <span className="mt-1 block text-[11px] text-stone-400">{link.isDefault ? "مش مطلوب، المكون الافتراضي داخل في السعر." : "المبلغ اللي هيتزود على الفاتورة لما الزبون يطلب الإضافة."}</span>
-                        </label>
-                        <label className="block">
-                          <span className="mb-1 block text-xs font-bold text-stone-600">بيستهلك من المخزن (جرام / مل)</span>
-                          <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الاستهلاك من المخزن بالجرام أو المل"
-                            onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
-                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-left text-sm" />
-                          <span className="mt-1 block text-[11px] text-stone-400">الكمية اللي هتتخصم من المخزن في كل أوردر.</span>
-                        </label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <label className="block">
+                            <span className="mb-1 block text-xs font-bold text-stone-600">سعر الإضافة (ج.م)</span>
+                            <input type="number" min="0" step="0.01" dir="ltr" value={link.extraPrice} disabled={link.isDefault}
+                              onChange={(e) => setLinks({ ...links, [g.id]: { ...link, extraPrice: e.target.value } })}
+                              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-left text-sm disabled:bg-stone-100 disabled:text-stone-400" aria-label="سعر الإضافة بالجنيه" />
+                            <span className="mt-1 block text-[11px] text-stone-400">{link.isDefault ? "داخل في سعر الصنف." : "بيتزود على الفاتورة."}</span>
+                          </label>
+                          <label className="block">
+                            <span className="mb-1 block text-xs font-bold text-stone-600">بيستهلك من المخزن (جرام / مل)</span>
+                            <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الاستهلاك من المخزن بالجرام أو المل"
+                              onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
+                              className="w-full rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-left text-sm" />
+                            <span className="mt-1 block text-[11px] text-stone-400">بيتخصم في كل أوردر.</span>
+                          </label>
+                        </div>
                       </div>
                     )}
                   </div>
