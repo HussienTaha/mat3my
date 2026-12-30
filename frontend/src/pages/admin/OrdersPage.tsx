@@ -14,6 +14,7 @@ const statusStyles: Record<OrderStatus, string> = {
   NEW: "bg-amber-100 text-amber-800",
   PREPARING: "bg-blue-100 text-blue-800",
   READY: "bg-green-100 text-green-800",
+  OUT_FOR_DELIVERY: "bg-blue-100 text-blue-800",
   SERVED: "bg-purple-100 text-purple-800",
   COMPLETED: "bg-stone-200 text-stone-600",
   CANCELLED: "bg-red-100 text-red-700",

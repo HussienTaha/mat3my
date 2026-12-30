@@ -112,7 +112,7 @@ export default function DeliveryPage() {
 
   return (
     <div className="space-y-6">
-      <Toasts toasts={toasts} />
+      <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
       <h1 className="text-2xl font-extrabold text-stone-900">الدليفري والتيك أواي</h1>
 
       <section className="rounded-3xl bg-white p-5 shadow-md ring-1 ring-stone-100">
