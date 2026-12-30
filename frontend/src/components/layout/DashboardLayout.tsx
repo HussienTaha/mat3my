@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { api } from "../../api/client";
-import { Armchair, ChefHat, LayoutDashboard, LogOut, ReceiptText, UtensilsCrossed, Users, Wallet, Calculator, Boxes, BarChart3, Settings } from "lucide-react";
+import { Armchair, Bike, ChefHat, LayoutDashboard, LogOut, ReceiptText, UtensilsCrossed, Users, Wallet, Calculator, Boxes, BarChart3, Settings } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { canSee, roleLabels } from "../../types/auth";
 
@@ -53,6 +53,9 @@ export default function DashboardLayout() {
           )}
           {show("orders", true) && (
             <NavLink to="/orders" className={linkClass}><ReceiptText size={18} /> الأوردرات</NavLink>
+          )}
+          {show("delivery", manager || user?.role === "CASHIER" || user?.role === "WAITER") && (
+            <NavLink to="/delivery" className={linkClass}><Bike size={18} /> الدليفري والتيك أواي</NavLink>
           )}
           {show("cashier", manager || user?.role === "CASHIER") && (
             <NavLink to="/cashier" className={linkClass}><Wallet size={18} /> الكاشير</NavLink>

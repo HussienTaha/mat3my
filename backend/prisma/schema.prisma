@@ -172,12 +172,14 @@ model TableSession {
 enum OrderType {
   DINE_IN
   TAKEAWAY
+  DELIVERY
 }
 
 enum OrderStatus {
   NEW
   PREPARING
   READY
+  OUT_FOR_DELIVERY
   SERVED
   COMPLETED
   CANCELLED
@@ -190,6 +192,10 @@ model Order {
   tableId      Int?        @map("table_id")
   sessionId    Int?        @map("session_id")
   totalCents   Int         @map("total_cents")
+  customerName String?     @map("customer_name")
+  customerPhone String?    @map("customer_phone")
+  customerAddress String?  @map("customer_address")
+  deliveryFeeCents Int     @default(0) @map("delivery_fee_cents")
   note         String?
   cancelReason String?     @map("cancel_reason")
   trackingToken String?    @unique @map("tracking_token")

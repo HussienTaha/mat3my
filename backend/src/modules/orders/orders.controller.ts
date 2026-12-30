@@ -2,7 +2,7 @@ import type { Response } from "express";
 import { AppError } from "../../utils/AppError.js";
 import type { AuthRequest } from "../../utils/request.types.js";
 import { ordersService } from "./orders.service.js";
-import { createOrderSchema, updateOrderStatusSchema } from "./orders.validation.js";
+import { createOrderSchema, createStaffOrderSchema, updateOrderStatusSchema } from "./orders.validation.js";
 
 function idParam(req: AuthRequest): number {
   const id = Number(req.params.id);
@@ -15,11 +15,17 @@ export async function listOrders(req: AuthRequest, res: Response) {
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 9));
   const status = typeof req.query.status === "string" ? req.query.status : undefined;
   const date = typeof req.query.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(req.query.date) ? req.query.date : undefined;
-  const result = await ordersService.list(status, page, limit, date);
+  const types = typeof req.query.type === "string" ? req.query.type.split(",").filter(Boolean) : undefined;
+  const result = await ordersService.list(status, page, limit, date, types);
   res.json({
     success: true, data: result.orders,
     pagination: { total: result.total, page: result.page, limit: result.limit, totalPages: result.totalPages },
   });
+}
+
+export async function createStaffOrder(req: AuthRequest, res: Response) {
+  const order = await ordersService.createStaffOrder(createStaffOrderSchema.parse(req.body));
+  res.status(201).json({ success: true, data: order });
 }
 
 export async function updateOrderStatus(req: AuthRequest, res: Response) {

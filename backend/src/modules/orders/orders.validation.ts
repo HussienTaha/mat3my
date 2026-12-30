@@ -13,6 +13,16 @@ export const createOrderSchema = z.object({
 });
 
 export const updateOrderStatusSchema = z.object({
-  status: z.enum(["NEW", "PREPARING", "READY", "SERVED", "COMPLETED", "CANCELLED"]),
+  status: z.enum(["NEW", "PREPARING", "READY", "OUT_FOR_DELIVERY", "SERVED", "COMPLETED", "CANCELLED"]),
   cancelReason: z.string().trim().max(300).optional(),
+});
+
+export const createStaffOrderSchema = createOrderSchema.omit({ sessionCode: true }).extend({
+  type: z.enum(["TAKEAWAY", "DELIVERY"]),
+  customerName: z.string().trim().min(2).max(100),
+  customerPhone: z.string().trim().min(5).max(30),
+  customerAddress: z.string().trim().max(300).optional(),
+  deliveryFeeCents: z.number().int().min(0).max(100000).default(0),
+}).refine((v) => v.type !== "DELIVERY" || (v.customerAddress && v.customerAddress.length >= 5), {
+  message: "Delivery address is required", path: ["customerAddress"],
 });

@@ -15,6 +15,7 @@ const TablesPage = lazy(() => import("./pages/admin/TablesPage"));
 const OrdersPage = lazy(() => import("./pages/admin/OrdersPage"));
 const KitchenPage = lazy(() => import("./pages/admin/KitchenPage"));
 const CashierPage = lazy(() => import("./pages/admin/CashierPage"));
+const DeliveryPage = lazy(() => import("./pages/admin/DeliveryPage"));
 const AccountsPage = lazy(() => import("./pages/admin/AccountsPage"));
 const InventoryPage = lazy(() => import("./pages/admin/InventoryPage"));
 const ReportsPage = lazy(() => import("./pages/admin/ReportsPage"));
@@ -54,6 +55,7 @@ export default function App() {
                 <Route path="tables" element={<Protected permission="tables" roles={["ADMIN", "MANAGER", "CASHIER", "WAITER"]}><TablesPage /></Protected>} />
                 <Route path="orders" element={<Protected permission="orders" roles={["ADMIN", "MANAGER", "CASHIER", "WAITER", "KITCHEN"]}><OrdersPage /></Protected>} />
                 <Route path="kitchen" element={<Protected permission="kitchen" roles={["ADMIN", "MANAGER", "KITCHEN"]}><KitchenPage /></Protected>} />
+                <Route path="delivery" element={<Protected permission="delivery" roles={["ADMIN", "MANAGER", "CASHIER", "WAITER"]}><DeliveryPage /></Protected>} />
                 <Route path="cashier" element={<Protected permission="cashier" roles={["ADMIN", "MANAGER", "CASHIER"]}><CashierPage /></Protected>} />
                 <Route path="accounts" element={<Protected permission="accounts" roles={["ADMIN", "MANAGER"]}><AccountsPage /></Protected>} />
                 <Route path="inventory" element={<Protected permission="inventory" roles={["ADMIN", "MANAGER"]}><InventoryPage /></Protected>} />

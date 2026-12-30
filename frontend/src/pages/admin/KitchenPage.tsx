@@ -99,6 +99,8 @@ export default function KitchenPage() {
                   <h2 className="text-xl font-extrabold text-stone-900">
                     أوردر #{order.id}
                     {order.tableId && <span className="ms-2 text-sm font-bold text-stone-500">ترابيزة {order.tableId}</span>}
+                    {order.type === "DELIVERY" && <span className="ms-2 rounded-full bg-blue-100 px-3 py-1 text-xs font-extrabold text-blue-800">دليفري</span>}
+                    {order.type === "TAKEAWAY" && <span className="ms-2 rounded-full bg-purple-100 px-3 py-1 text-xs font-extrabold text-purple-800">تيك أواي</span>}
                   </h2>
                   <span className={`flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${wait >= 20 ? "bg-red-100 text-red-700" : wait >= 10 ? "bg-amber-100 text-amber-800" : "bg-stone-100 text-stone-600"}`}>
                     <Clock size={13} /> <span dir="ltr">{waitClock(order.createdAt, now)}</span>

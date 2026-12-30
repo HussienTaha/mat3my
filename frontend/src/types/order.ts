@@ -1,4 +1,4 @@
-export type OrderStatus = "NEW" | "PREPARING" | "READY" | "SERVED" | "COMPLETED" | "CANCELLED";
+export type OrderStatus = "NEW" | "PREPARING" | "READY" | "OUT_FOR_DELIVERY" | "SERVED" | "COMPLETED" | "CANCELLED";
 
 export interface OrderModifier {
   id: number;
@@ -18,7 +18,11 @@ export interface OrderItem {
 
 export interface Order {
   id: number;
-  type: "DINE_IN" | "TAKEAWAY";
+  type: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+  customerName?: string | null;
+  customerPhone?: string | null;
+  customerAddress?: string | null;
+  deliveryFeeCents?: number;
   status: OrderStatus;
   tableId: number | null;
   totalCents: number;
@@ -33,6 +37,7 @@ export const orderStatusLabels: Record<OrderStatus, string> = {
   NEW: "جديد",
   PREPARING: "بيتحضر",
   READY: "جاهز",
+  OUT_FOR_DELIVERY: "خرج للتوصيل",
   SERVED: "اتقدم",
   COMPLETED: "اتقفل",
   CANCELLED: "ملغي",

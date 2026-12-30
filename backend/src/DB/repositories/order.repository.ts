@@ -25,8 +25,9 @@ export const orderRepository = {
     ]);
     return { day, week, month };
   },
-  async list(status: string | undefined, page: number, limit: number, date?: string) {
+  async list(status: string | undefined, page: number, limit: number, date?: string, types?: string[]) {
     const where: Record<string, unknown> = status ? { status: status as never } : {};
+    if (types && types.length > 0) where.type = { in: types as never[] };
     if (date) {
       const start = new Date(`${date}T00:00:00`);
       where.createdAt = { gte: start, lt: new Date(start.getTime() + 24 * 60 * 60 * 1000) };
@@ -53,7 +54,11 @@ export const orderRepository = {
     return prisma.order.count({ where: { sessionId, createdAt: { gte: since } } });
   },
   create(data: {
-    type: "DINE_IN" | "TAKEAWAY";
+    type: "DINE_IN" | "TAKEAWAY" | "DELIVERY";
+    customerName?: string;
+    customerPhone?: string;
+    customerAddress?: string;
+    deliveryFeeCents?: number;
     tableId?: number;
     sessionId?: number;
     totalCents: number;
@@ -77,6 +82,8 @@ export const orderRepository = {
         data: {
           type: data.type, tableId: data.tableId, sessionId: data.sessionId,
           totalCents: data.totalCents, note: data.note, trackingToken: data.trackingToken,
+          customerName: data.customerName, customerPhone: data.customerPhone,
+          customerAddress: data.customerAddress, deliveryFeeCents: data.deliveryFeeCents ?? 0,
           items: {
             create: data.items.map((item) => ({
               menuItemId: item.menuItemId, nameSnapshot: item.nameSnapshot,

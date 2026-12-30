@@ -6,6 +6,7 @@ import * as ordersController from "./orders.controller.js";
 export const ordersRouter = Router();
 ordersRouter.use(authenticate, authorize("ADMIN", "MANAGER", "CASHIER", "WAITER", "KITCHEN"));
 ordersRouter.get("/", asyncHandler(ordersController.listOrders));
+ordersRouter.post("/staff", authorize("ADMIN", "MANAGER", "CASHIER", "WAITER"), asyncHandler(ordersController.createStaffOrder));
 ordersRouter.patch("/:id/status", asyncHandler(ordersController.updateOrderStatus));
 
 export const publicOrdersRouter = Router();

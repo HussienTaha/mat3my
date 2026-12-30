@@ -26,7 +26,7 @@ export const roleLabels: Record<Role, string> = {
 export const permissionLabels: Record<string, string> = {
   dashboard: "نظرة عامة", menu: "المنيو", tables: "الترابيزات", orders: "الأوردرات",
   cashier: "الكاشير", accounts: "الحسابات", inventory: "المخزون", reports: "التقارير",
-  settings: "الإعدادات", kitchen: "المطبخ", staff: "الموظفين",
+  settings: "الإعدادات", kitchen: "المطبخ", staff: "الموظفين", delivery: "الدليفري والتيك أواي",
 };
 export const allPermissions = Object.keys(permissionLabels);
 

@@ -1,0 +1,248 @@
+import { useCallback, useEffect, useState } from "react";
+import { Bike, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { apiErrorMessage } from "../../api/client";
+import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
+import { menuService } from "../../services/menu.service";
+import { ordersService, type CartLineInput } from "../../services/orders.service";
+import { egp, type MenuItem } from "../../types/menu";
+import { orderStatusLabels, type Order, type OrderStatus } from "../../types/order";
+
+interface CartLine extends CartLineInput { key: string; name: string; unitPriceCents: number; removedNames: string[]; extraNames: string[] }
+
+const nextStep: Partial<Record<OrderStatus, { status: OrderStatus; label: string }>> = {
+  NEW: { status: "PREPARING", label: "بدأ التحضير" },
+  PREPARING: { status: "READY", label: "جاهز" },
+};
+
+export default function DeliveryPage() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [items, setItems] = useState<MenuItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [typeFilter, setTypeFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<OrderStatus | "">("");
+  const [toasts, setToasts] = useState<ToastData[]>([]);
+  const [type, setType] = useState<"TAKEAWAY" | "DELIVERY">("TAKEAWAY");
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [fee, setFee] = useState("");
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [customizing, setCustomizing] = useState<MenuItem | null>(null);
+  const [removed, setRemoved] = useState<number[]>([]);
+  const [extras, setExtras] = useState<number[]>([]);
+  const [sending, setSending] = useState(false);
+
+  const toast = useCallback((kind: ToastData["kind"], message: string) => {
+    setToasts((prev) => [...prev.slice(-2), { id: Date.now() + Math.random(), kind, message }]);
+  }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const res = await ordersService.list(page, statusFilter || undefined, undefined, typeFilter || "TAKEAWAY,DELIVERY");
+      setOrders(res.orders); setTotal(res.total); setTotalPages(res.totalPages);
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+    finally { setLoading(false); }
+  }, [page, statusFilter, typeFilter, toast]);
+
+  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    menuService.listItems(false, 1, 50).then((r) => setItems(r.items.filter((i) => i.isAvailable))).catch(() => {});
+  }, []);
+
+  const cartTotal = cart.reduce((s, l) => s + l.unitPriceCents * l.quantity, 0);
+  const feeCents = type === "DELIVERY" ? Math.round((parseFloat(fee) || 0) * 100) : 0;
+
+  function openCustomize(item: MenuItem) { setCustomizing(item); setRemoved([]); setExtras([]); }
+  function addToCart() {
+    if (!customizing) return;
+    const extraPrice = customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).reduce((s, l) => s + l.extraPriceCents, 0);
+    setCart((prev) => [...prev, {
+      key: `${customizing.id}-${Date.now()}`, menuItemId: customizing.id, quantity: 1,
+      removedIngredientIds: removed, extraIngredientIds: extras,
+      name: customizing.name, unitPriceCents: customizing.priceCents + extraPrice,
+      removedNames: customizing.ingredients.filter((l) => removed.includes(l.ingredientId)).map((l) => l.ingredient.name),
+      extraNames: customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).map((l) => l.ingredient.name),
+    }]);
+    setCustomizing(null);
+    toast("success", "اتضاف للسلة");
+  }
+
+  async function submit() {
+    if (cart.length === 0) { toast("error", "ضيف صنف واحد على الأقل"); return; }
+    if (name.trim().length < 2) { toast("error", "اكتب اسم الزبون"); return; }
+    if (phone.trim().length < 5) { toast("error", "اكتب رقم موبايل الزبون"); return; }
+    if (type === "DELIVERY" && address.trim().length < 5) { toast("error", "اكتب عنوان التوصيل"); return; }
+    setSending(true);
+    try {
+      const order = await ordersService.createStaffOrder({
+        type, customerName: name.trim(), customerPhone: phone.trim(),
+        customerAddress: type === "DELIVERY" ? address.trim() : undefined,
+        deliveryFeeCents: feeCents,
+        items: cart.map(({ menuItemId, quantity, removedIngredientIds, extraIngredientIds }) => ({ menuItemId, quantity, removedIngredientIds, extraIngredientIds })),
+      });
+      toast("success", `الأوردر #${order.id} اتبعت للمطبخ`);
+      setCart([]); setName(""); setPhone(""); setAddress(""); setFee("");
+      setPage(1); await load();
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+    finally { setSending(false); }
+  }
+
+  async function advance(order: Order) {
+    let step = nextStep[order.status];
+    if (order.status === "READY") {
+      step = order.type === "DELIVERY"
+        ? { status: "OUT_FOR_DELIVERY", label: "خرج للتوصيل" }
+        : { status: "SERVED", label: "اتسلم للزبون" };
+    } else if (order.status === "OUT_FOR_DELIVERY" || order.status === "SERVED") {
+      step = { status: "COMPLETED", label: "اتقفل" };
+    }
+    if (!step) return;
+    try {
+      await ordersService.updateStatus(order.id, step.status);
+      toast("success", `الأوردر #${order.id}: ${step.label}`);
+      await load();
+    } catch (err) { toast("error", apiErrorMessage(err)); }
+  }
+
+  const inputClass = "w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2.5 outline-none focus:border-amber-500 focus:bg-white";
+  if (loading) return <PageSpinner />;
+
+  return (
+    <div className="space-y-6">
+      <Toasts toasts={toasts} />
+      <h1 className="text-2xl font-extrabold text-stone-900">الدليفري والتيك أواي</h1>
+
+      <section className="rounded-3xl bg-white p-5 shadow-md ring-1 ring-stone-100">
+        <div className="mb-4 flex gap-2">
+          <button onClick={() => setType("TAKEAWAY")} className={`flex items-center gap-2 rounded-full px-5 py-2.5 font-extrabold ${type === "TAKEAWAY" ? "bg-amber-500 text-stone-950" : "bg-stone-100 text-stone-700"}`}><ShoppingBag size={18} /> تيك أواي</button>
+          <button onClick={() => setType("DELIVERY")} className={`flex items-center gap-2 rounded-full px-5 py-2.5 font-extrabold ${type === "DELIVERY" ? "bg-amber-500 text-stone-950" : "bg-stone-100 text-stone-700"}`}><Bike size={18} /> دليفري</button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="اسم الزبون" className={inputClass} />
+          <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="رقم الموبايل" dir="ltr" className={`${inputClass} text-left`} />
+          {type === "DELIVERY" && (
+            <>
+              <input value={address} onChange={(e) => setAddress(e.target.value)} placeholder="عنوان التوصيل" className={inputClass} />
+              <input value={fee} onChange={(e) => setFee(e.target.value)} placeholder="رسوم التوصيل بالجنيه" type="number" min="0" dir="ltr" className={`${inputClass} text-left`} />
+            </>
+          )}
+        </div>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <button key={item.id} onClick={() => openCustomize(item)} className="rounded-2xl bg-stone-50 p-4 text-start ring-1 ring-stone-100 transition hover:bg-amber-50">
+              <span className="block font-extrabold text-stone-900">{item.name}</span>
+              <span className="mt-1 block font-bold text-amber-700">{egp(item.priceCents)}</span>
+            </button>
+          ))}
+        </div>
+        {cart.length > 0 && (
+          <ul className="mt-4 space-y-2">
+            {cart.map((line) => (
+              <li key={line.key} className="flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-4 py-2.5">
+                <span className="font-bold">{line.name}
+                  {line.removedNames.length > 0 && <span className="block text-xs text-red-600">من غير: {line.removedNames.join("، ")}</span>}
+                  {line.extraNames.length > 0 && <span className="block text-xs text-green-700">إضافة: {line.extraNames.join("، ")}</span>}
+                </span>
+                <span className="flex items-center gap-2">
+                  <button aria-label="نقص" onClick={() => setCart(cart.map((l) => l.key === line.key ? { ...l, quantity: Math.max(1, l.quantity - 1) } : l))}><Minus size={16} /></button>
+                  <b>{line.quantity}</b>
+                  <button aria-label="زود" onClick={() => setCart(cart.map((l) => l.key === line.key ? { ...l, quantity: l.quantity + 1 } : l))}><Plus size={16} /></button>
+                  <b>{egp(line.unitPriceCents * line.quantity)}</b>
+                  <button aria-label="شيل" onClick={() => setCart(cart.filter((l) => l.key !== line.key))} className="text-red-600"><Trash2 size={16} /></button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button onClick={submit} disabled={sending} className="mt-4 w-full rounded-2xl bg-stone-950 py-3 font-extrabold text-white disabled:opacity-50">
+          {sending ? "بيتبعت للمطبخ..." : `ابعت الأوردر للمطبخ · ${egp(cartTotal + feeCents)}`}
+        </button>
+      </section>
+
+      <section className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <select value={typeFilter} onChange={(e) => { setTypeFilter(e.target.value); setPage(1); }} className="rounded-xl border border-stone-200 bg-white px-3 py-2 font-bold">
+            <option value="">الكل</option><option value="TAKEAWAY">تيك أواي</option><option value="DELIVERY">دليفري</option>
+          </select>
+          <select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as OrderStatus | ""); setPage(1); }} className="rounded-xl border border-stone-200 bg-white px-3 py-2 font-bold">
+            <option value="">كل الحالات</option>
+            {(Object.keys(orderStatusLabels) as OrderStatus[]).map((s) => <option key={s} value={s}>{orderStatusLabels[s]}</option>)}
+          </select>
+        </div>
+        {orders.length === 0 ? <EmptyState message="لسه مفيش أوردرات دليفري أو تيك أواي" /> : orders.map((order) => (
+          <article key={order.id} className="rounded-3xl bg-white p-5 shadow-md ring-1 ring-stone-100">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="font-extrabold">أوردر #{order.id} · {order.customerName ?? ""}</h3>
+              <span className="flex gap-2">
+                <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-extrabold text-amber-900">{order.type === "DELIVERY" ? "دليفري" : "تيك أواي"}</span>
+                <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-extrabold">{orderStatusLabels[order.status]}</span>
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-stone-500" dir="ltr">{order.customerPhone ?? ""}</p>
+            {order.customerAddress && <p className="text-sm text-stone-500">{order.customerAddress}</p>}
+            <ul className="mt-2 space-y-1 text-sm font-bold">
+              {order.items.map((i) => (
+                <li key={i.id}>{i.nameSnapshot} × {i.quantity}
+                  {i.modifiers.map((m) => <span key={m.id} className={m.kind === "REMOVED" ? " text-red-600" : " text-green-700"}> · {m.kind === "REMOVED" ? "من غير" : "إضافة"} {m.nameSnapshot}</span>)}
+                </li>
+              ))}
+            </ul>
+            <div className="mt-3 flex items-center justify-between">
+              <b className="text-amber-700">{egp(order.totalCents)}{(order.deliveryFeeCents ?? 0) > 0 ? ` (شامل توصيل ${egp(order.deliveryFeeCents ?? 0)})` : ""}</b>
+              {!["COMPLETED", "CANCELLED"].includes(order.status) && (
+                <button onClick={() => advance(order)} className="rounded-xl bg-amber-500 px-4 py-2 font-extrabold text-stone-950">
+                  {order.status === "NEW" ? "بدأ التحضير" : order.status === "PREPARING" ? "جاهز" : order.status === "READY" ? (order.type === "DELIVERY" ? "خرج للتوصيل" : "اتسلم للزبون") : "اقفل الأوردر"}
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+        <div className="flex items-center justify-between rounded-2xl bg-white px-4 py-3 shadow ring-1 ring-stone-100">
+          <span className="font-bold">{total} أوردر · صفحة {page} من {totalPages}</span>
+          <span className="flex gap-2">
+            <button disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-xl bg-stone-100 px-4 py-2 font-bold disabled:opacity-40">السابق</button>
+            <button disabled={page >= totalPages} onClick={() => setPage(page + 1)} className="rounded-xl bg-stone-100 px-4 py-2 font-bold disabled:opacity-40">التالي</button>
+          </span>
+        </div>
+      </section>
+
+      {customizing && (
+        <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
+          <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6">
+            <h2 className="text-xl font-extrabold">{customizing.name}</h2>
+            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents)}</p>
+            {customizing.ingredients.some((l) => l.isDefault) && (
+              <>
+                <h3 className="mb-2 font-bold">شيل اللي الزبون مش عاوزه</h3>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {customizing.ingredients.filter((l) => l.isDefault).map((l) => {
+                    const off = removed.includes(l.ingredientId);
+                    return <button key={l.ingredientId} onClick={() => setRemoved(off ? removed.filter((id) => id !== l.ingredientId) : [...removed, l.ingredientId])} className={`rounded-full px-4 py-2 text-sm font-bold ${off ? "bg-red-100 text-red-700 line-through" : "bg-stone-100"}`}>{l.ingredient.name}</button>;
+                  })}
+                </div>
+              </>
+            )}
+            {customizing.ingredients.some((l) => !l.isDefault) && (
+              <>
+                <h3 className="mb-2 font-bold">زوّد إضافات</h3>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {customizing.ingredients.filter((l) => !l.isDefault).map((l) => {
+                    const on = extras.includes(l.ingredientId);
+                    return <button key={l.ingredientId} onClick={() => setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId])} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>+ {l.ingredient.name} · {egp(l.extraPriceCents)}</button>;
+                  })}
+                </div>
+              </>
+            )}
+            <div className="flex gap-2">
+              <button onClick={addToCart} className="flex-1 rounded-2xl bg-amber-500 py-3 font-extrabold text-stone-950">ضيف للسلة</button>
+              <button onClick={() => setCustomizing(null)} className="flex-1 rounded-2xl bg-stone-100 py-3 font-bold">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

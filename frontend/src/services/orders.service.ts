@@ -11,9 +11,15 @@ export interface CartLineInput {
 }
 
 export const ordersService = {
-  async list(page = 1, status?: OrderStatus, date?: string): Promise<{ orders: Order[]; total: number; totalPages: number }> {
-    const res = await api.get("/orders", { params: { page, status, date } });
+  async list(page = 1, status?: OrderStatus, date?: string, type?: string): Promise<{ orders: Order[]; total: number; totalPages: number }> {
+    const res = await api.get("/orders", { params: { page, status, date, type } });
     return { orders: res.data.data, total: res.data.pagination.total, totalPages: res.data.pagination.totalPages };
+  },
+  async createStaffOrder(input: {
+    type: "TAKEAWAY" | "DELIVERY"; customerName: string; customerPhone: string;
+    customerAddress?: string; deliveryFeeCents: number; items: CartLineInput[]; note?: string;
+  }): Promise<Order> {
+    return (await api.post("/orders/staff", input)).data.data;
   },
   async updateStatus(id: number, status: OrderStatus, cancelReason?: string): Promise<Order> {
     return (await api.patch(`/orders/${id}/status`, { status, cancelReason })).data.data;
