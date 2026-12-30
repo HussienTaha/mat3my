@@ -131,19 +131,19 @@ export default function CustomerTablePage() {
 
   return (
     <main className="min-h-screen pb-40" dir={dir}>
-      <header className="customer-hero rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
+      <header className="customer-hero relative rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
         style={{ background: "radial-gradient(700px 380px at 50% -20%, rgba(245,158,11,0.35), transparent 60%), linear-gradient(180deg,#1c1917,#0c0a09)" }}>
         {brand.logoUrl && (
           <img src={brand.logoUrl} alt="لوجو المطعم" className="customer-logo mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
         )}
-        <div className="relative mb-4 flex justify-end">
+        <div className="absolute left-4 top-4 z-40">
           <button onClick={() => setLangOpen((v) => !v)}
             className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-extrabold text-stone-100 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
             {customerLanguages.find((l) => l.code === lang)?.label}
             <span className={`text-xs transition-transform ${langOpen ? "rotate-180" : ""}`}>▾</span>
           </button>
           {langOpen && (
-            <div className="absolute top-full z-40 mt-2 w-44 overflow-hidden rounded-2xl bg-white text-stone-800 shadow-2xl ring-1 ring-stone-100">
+            <div className="absolute left-0 top-full z-40 mt-2 w-44 overflow-hidden rounded-2xl bg-white text-stone-800 shadow-2xl ring-1 ring-stone-100">
               {customerLanguages.map((l) => (
                 <button key={l.code} onClick={() => { changeLang(l.code); setLangOpen(false); }}
                   className={`block w-full px-4 py-2.5 text-start text-sm font-extrabold transition hover:bg-amber-50 ${lang === l.code ? "bg-amber-100 text-amber-900" : ""}`}>
