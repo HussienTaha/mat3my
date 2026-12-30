@@ -125,10 +125,10 @@ export default function CustomerTablePage() {
 
   return (
     <main className="min-h-screen pb-40">
-      <header className="rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
+      <header className="customer-hero rounded-b-[2.5rem] px-4 pb-8 pt-8 text-center text-stone-50 shadow-2xl"
         style={{ background: "radial-gradient(700px 380px at 50% -20%, rgba(245,158,11,0.35), transparent 60%), linear-gradient(180deg,#1c1917,#0c0a09)" }}>
         {brand.logoUrl && (
-          <img src={brand.logoUrl} alt="لوجو المطعم" className="mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
+          <img src={brand.logoUrl} alt="لوجو المطعم" className="customer-logo mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
         )}
         <p className="mt-3 text-sm font-bold tracking-wide text-amber-400">{brand.name}</p>
         <h1 className="mt-1 text-3xl font-extrabold">ترابيزة {table.number}</h1>
@@ -203,7 +203,7 @@ export default function CustomerTablePage() {
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {catItems.map((item) => (
-                  <article key={item.id} className="overflow-hidden rounded-[1.75rem] bg-white shadow-md ring-1 ring-stone-100 transition hover:-translate-y-0.5 hover:shadow-xl">
+                  <article key={item.id} className="customer-card overflow-hidden rounded-[1.75rem] bg-white shadow-md ring-1 ring-stone-100 transition hover:-translate-y-0.5 hover:shadow-xl">
                     {item.imageUrl ? (
                       <img src={item.imageUrl} alt={item.name} className="h-44 w-full object-cover" loading="lazy" />
                     ) : (
@@ -214,7 +214,7 @@ export default function CustomerTablePage() {
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
-                        <span className="shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
+                        <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
                       <button onClick={() => openCustomize(item)} disabled={!table.sessionOpen}
@@ -231,7 +231,7 @@ export default function CustomerTablePage() {
       </div>
 
       {cart.length > 0 && (
-        <div className="fixed inset-x-0 bottom-0 bg-white/95 p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
+        <div className="cart-bar fixed inset-x-0 bottom-0 bg-white/95 p-4 shadow-[0_-8px_30px_rgba(0,0,0,0.12)] backdrop-blur">
           <div className="mx-auto max-w-2xl">
             <ul className="mb-3 max-h-40 space-y-2 overflow-y-auto">
               {cart.map((line) => (
