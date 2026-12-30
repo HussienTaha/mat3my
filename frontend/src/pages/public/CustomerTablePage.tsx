@@ -136,7 +136,7 @@ export default function CustomerTablePage() {
         {brand.logoUrl && (
           <img src={brand.logoUrl} alt="لوجو المطعم" className="customer-logo mx-auto h-24 w-24 rounded-[1.75rem] object-cover shadow-2xl ring-2 ring-amber-400/50" />
         )}
-        <div className="relative mb-4 flex justify-center">
+        <div className="relative mb-4 flex justify-end">
           <button onClick={() => setLangOpen((v) => !v)}
             className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-extrabold text-stone-100 ring-1 ring-white/15 backdrop-blur transition hover:bg-white/20">
             {customerLanguages.find((l) => l.code === lang)?.label}
