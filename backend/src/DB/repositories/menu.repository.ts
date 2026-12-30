@@ -73,7 +73,7 @@ export const menuRepository = {
 
   async setItemIngredients(
     menuItemId: number,
-    links: { ingredientId: number; isDefault: boolean; isRemovable: boolean; extraPriceCents: number }[],
+    links: { ingredientId: number; isDefault: boolean; isRemovable: boolean; extraPriceCents: number; recipeQty: number }[],
   ) {
     await prisma.$transaction([
       prisma.menuItemIngredient.deleteMany({ where: { menuItemId } }),
