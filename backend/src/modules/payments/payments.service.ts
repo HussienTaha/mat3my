@@ -63,10 +63,18 @@ export const paymentsService = {
     const paid = dto.payments.reduce((sum, p) => sum + p.amountCents, 0);
     if (paid !== totals.totalCents) throw new AppError(400, "Payments must equal the invoice total");
     const shift = await paymentRepository.openShiftFor(actor.id);
-    const invoice = await paymentRepository.paySession({
-      sessionId: bill.sessionId, tableId, ...totals,
-      shiftId: shift?.id, payments: dto.payments,
-    });
+    let invoice;
+    try {
+      invoice = await paymentRepository.paySession({
+        sessionId: bill.sessionId, tableId, ...totals,
+        shiftId: shift?.id, payments: dto.payments,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === "SESSION_ALREADY_CLOSED") {
+        throw new AppError(409, "Session already closed or paid");
+      }
+      throw err;
+    }
     if (dto.discountPercent > 0) {
       await auditLogRepository.create(actor.id, "INVOICE_DISCOUNT", "Invoice", invoice.id, {
         discountPercent: dto.discountPercent, reason: dto.discountReason,

@@ -91,11 +91,12 @@ export const orderRepository = {
       });
     });
   },
-  updateStatus(id: number, status: string, cancelReason?: string) {
-    return prisma.order.update({
-      where: { id },
+  async updateStatus(id: number, status: string, cancelReason?: string, fromStatus?: string) {
+    const claimed = await prisma.order.updateMany({
+      where: { id, ...(fromStatus ? { status: fromStatus as never } : {}) },
       data: { status: status as never, cancelReason },
-      include: orderInclude,
     });
+    if (claimed.count === 0) throw new Error("ORDER_ALREADY_MOVED");
+    return prisma.order.findUniqueOrThrow({ where: { id }, include: orderInclude });
   },
 };

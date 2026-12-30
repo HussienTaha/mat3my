@@ -112,9 +112,17 @@ export const ordersService = {
       throw new AppError(400, `Cannot move order from ${order.status} to ${status}`);
     }
     if (status === "CANCELLED" && !cancelReason) throw new AppError(400, "Cancel reason is required");
-    const updated = status === "CANCELLED" && order.status === "NEW"
-      ? await orderRepository.cancelWithRestore(id, cancelReason)
-      : await orderRepository.updateStatus(id, status, cancelReason);
+    let updated;
+    try {
+      updated = status === "CANCELLED" && order.status === "NEW"
+        ? await orderRepository.cancelWithRestore(id, cancelReason)
+        : await orderRepository.updateStatus(id, status, cancelReason, order.status);
+    } catch (err) {
+      if (err instanceof Error && err.message === "ORDER_ALREADY_MOVED") {
+        throw new AppError(409, "Order already updated by someone else");
+      }
+      throw err;
+    }
     emitOrderUpdated(updated);
     return updated;
   },

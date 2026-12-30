@@ -42,6 +42,11 @@ export const paymentRepository = {
     payments: { method: string; amountCents: number }[];
   }) {
     return prisma.$transaction(async (tx) => {
+      const claimed = await tx.tableSession.updateMany({
+        where: { id: data.sessionId, closedAt: null },
+        data: { closedAt: new Date() },
+      });
+      if (claimed.count === 0) throw new Error("SESSION_ALREADY_CLOSED");
       const invoice = await tx.invoice.create({
         data: {
           sessionId: data.sessionId, tableId: data.tableId,
@@ -55,7 +60,6 @@ export const paymentRepository = {
         where: { sessionId: data.sessionId, status: { not: "CANCELLED" } },
         data: { status: "COMPLETED" },
       });
-      await tx.tableSession.update({ where: { id: data.sessionId }, data: { closedAt: new Date() } });
       await tx.restaurantTable.update({ where: { id: data.tableId }, data: { status: "AVAILABLE" } });
       return invoice;
     });
