@@ -260,7 +260,7 @@ export default function CustomerTablePage() {
                 {catItems.map((item) => (
                   <article key={item.id} className="customer-card overflow-hidden rounded-[1.75rem] bg-white shadow-md ring-1 ring-stone-100 transition hover:-translate-y-0.5 hover:shadow-xl">
                     {item.imageUrl ? (
-                      <img src={item.imageUrl} alt={item.name} className="h-44 w-full object-cover" loading="lazy" />
+                      <img src={item.imageUrl} alt={item.name} className="aspect-[16/10] w-full object-cover object-center" loading="lazy" />
                     ) : (
                       <div className="flex h-32 items-center justify-center" style={{ background: "radial-gradient(300px 160px at 50% 0%, rgba(245,158,11,0.35), transparent 65%), linear-gradient(135deg,#292524,#0c0a09)" }}>
                         <UtensilsCrossed size={38} className="text-amber-400" />

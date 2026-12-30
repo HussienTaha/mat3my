@@ -247,7 +247,7 @@ export default function MenuPage() {
                 <article key={item.id}
                   className={`group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 transition hover:shadow-md ${item.isAvailable ? "" : "opacity-60"}`}>
                   {item.imageUrl ? (
-                    <img src={item.imageUrl} alt={item.name} className="mb-4 h-36 w-full rounded-2xl object-cover" loading="lazy" />
+                    <img src={item.imageUrl} alt={item.name} className="mb-4 aspect-[16/10] w-full rounded-2xl object-cover object-center" loading="lazy" />
                   ) : (
                     <div className="mb-4 flex h-24 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-100 via-orange-50 to-stone-100">
                       <UtensilsCrossed size={34} className="text-amber-500/70" />
