@@ -38,15 +38,16 @@ async function buildOrderLines(items: CreateOrderDto["items"]) {
     }
     for (const ingredientId of line.extraIngredientIds) {
       const link = links.get(ingredientId);
-      if (!link || link.isDefault) throw new AppError(400, "Extra is not available for this item");
+      if (!link) throw new AppError(400, "Extra is not available for this item");
       modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents: link.extraPriceCents });
       linePrice += link.extraPriceCents;
     }
     for (const link of item.ingredients) {
       const removed = line.removedIngredientIds.includes(link.ingredientId);
       const extra = line.extraIngredientIds.includes(link.ingredientId);
-      if ((link.isDefault && !removed) || extra) {
-        deductions.set(link.ingredientId, (deductions.get(link.ingredientId) ?? 0) + link.recipeQty * line.quantity);
+      const portions = (link.isDefault && !removed ? 1 : 0) + (extra ? 1 : 0);
+      if (portions > 0) {
+        deductions.set(link.ingredientId, (deductions.get(link.ingredientId) ?? 0) + link.recipeQty * portions * line.quantity);
       }
     }
     totalCents += linePrice * line.quantity;

@@ -231,25 +231,25 @@ export default function DeliveryPage() {
         <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
           <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6">
             <h2 className="text-xl font-extrabold">{customizing.name}</h2>
-            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents)}</p>
+            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents + customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).reduce((sum, l) => sum + l.extraPriceCents, 0))}</p>
             {customizing.ingredients.some((l) => l.isDefault) && (
               <>
                 <h3 className="mb-2 font-bold">شيل اللي الزبون مش عاوزه</h3>
                 <div className="mb-4 flex flex-wrap gap-2">
                   {customizing.ingredients.filter((l) => l.isDefault).map((l) => {
                     const off = removed.includes(l.ingredientId);
-                    return <button key={l.ingredientId} onClick={() => setRemoved(off ? removed.filter((id) => id !== l.ingredientId) : [...removed, l.ingredientId])} className={`rounded-full px-4 py-2 text-sm font-bold ${off ? "bg-red-100 text-red-700 line-through" : "bg-stone-100"}`}>{l.ingredient.name}</button>;
+                    return <button key={l.ingredientId} onClick={() => { setRemoved(off ? removed.filter((id) => id !== l.ingredientId) : [...removed, l.ingredientId]); if (!off) setExtras(extras.filter((id) => id !== l.ingredientId)); }} className={`rounded-full px-4 py-2 text-sm font-bold ${off ? "bg-red-100 text-red-700 line-through" : "bg-stone-100"}`}>{l.ingredient.name}</button>;
                   })}
                 </div>
               </>
             )}
-            {customizing.ingredients.some((l) => !l.isDefault) && (
+            {customizing.ingredients.length > 0 && (
               <>
                 <h3 className="mb-2 font-bold">زوّد إضافات</h3>
                 <div className="mb-4 flex flex-wrap gap-2">
-                  {customizing.ingredients.filter((l) => !l.isDefault).map((l) => {
+                  {customizing.ingredients.map((l) => {
                     const on = extras.includes(l.ingredientId);
-                    return <button key={l.ingredientId} onClick={() => setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId])} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>+ {l.ingredient.name} · {egp(l.extraPriceCents)}</button>;
+                    return <button key={l.ingredientId} onClick={() => { setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId]); if (!on) setRemoved(removed.filter((id) => id !== l.ingredientId)); }} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>+ {l.ingredient.name}{l.extraPriceCents > 0 ? ` · ${egp(l.extraPriceCents)}` : ""}</button>;
                   })}
                 </div>
               </>
