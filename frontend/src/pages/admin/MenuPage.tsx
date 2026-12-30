@@ -147,7 +147,7 @@ export default function MenuPage() {
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold sm:text-3xl tracking-tight text-stone-900">المنيو</h1>
-          <p className="mt-1 text-stone-500">التصنيفات والأصناف والمكونات القابلة للتخصيص.</p>
+          <p className="mt-1 max-w-2xl leading-7 text-stone-500">من هنا بتبني المنيو اللي الزبون بيشوفه: الأول اعمل تصنيف، وبعدين ضيف الأصناف جواه، واربط كل صنف بمكوناته.</p>
         </div>
         <dl className="flex gap-2">
           {[
@@ -167,12 +167,15 @@ export default function MenuPage() {
       </header>
 
       <section className="grid gap-4 md:grid-cols-2">
-        <form onSubmit={addCategory} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
-          <h2 className="mb-3 flex items-center gap-2 font-bold text-stone-900"><Layers size={18} className="text-amber-600" /> تصنيف جديد</h2>
+        <form onSubmit={addCategory} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-stone-900"><Layers size={20} className="text-amber-600" /> ١. تصنيف جديد</h2>
+          <p className="mb-4 mt-1 text-sm leading-6 text-stone-500">التصنيف هو قسم في المنيو بيجمع أصناف شبه بعض، زي «برجر» أو «بيتزا» أو «مشروبات».</p>
+          <label htmlFor="cat-name" className={labelClass}>اسم التصنيف</label>
           <div className="flex gap-2">
-            <input required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="مثال: برجر" className={inputClass} />
-            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95" aria-label="إضافة"><Plus size={18} /></button>
+            <input id="cat-name" required value={catName} onChange={(e) => setCatName(e.target.value)} placeholder="مثال: برجر" className={inputClass} />
+            <button className="flex shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95"><Plus size={18} /> ضيف</button>
           </div>
+          <p className="mt-4 text-xs font-bold text-stone-400">التصنيفات الحالية، والعلامة × بتأرشف التصنيف:</p>
           {categories.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
               {categories.map((c) => (
@@ -185,12 +188,15 @@ export default function MenuPage() {
             </ul>
           ) : <p className="mt-3 text-sm text-stone-500">مفيش تصنيفات لسه</p>}
         </form>
-        <form onSubmit={addIngredient} className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100">
-          <h2 className="mb-3 flex items-center gap-2 font-bold text-stone-900"><Salad size={18} className="text-amber-600" /> مكون جديد</h2>
+        <form onSubmit={addIngredient} className="rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-100">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-stone-900"><Salad size={20} className="text-amber-600" /> ٢. مكون جديد</h2>
+          <p className="mb-4 mt-1 text-sm leading-6 text-stone-500">المكون حاجة بتتخصم من المخزن، والزبون يقدر يشيلها من الأكلة أو يزودها كإضافة، زي «بصل» و«جبنة إضافية».</p>
+          <label htmlFor="ing-name" className={labelClass}>اسم المكون</label>
           <div className="flex gap-2">
-            <input required value={ingName} onChange={(e) => setIngName(e.target.value)} placeholder="مثال: جبنة إضافية" className={inputClass} />
-            <button className="shrink-0 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95" aria-label="إضافة"><Plus size={18} /></button>
+            <input id="ing-name" required value={ingName} onChange={(e) => setIngName(e.target.value)} placeholder="مثال: جبنة إضافية" className={inputClass} />
+            <button className="flex shrink-0 items-center gap-1 rounded-xl bg-amber-500 px-4 font-bold text-stone-950 transition hover:bg-amber-400 active:scale-95"><Plus size={18} /> ضيف</button>
           </div>
+          <p className="mt-4 text-xs font-bold text-stone-400">المكونات الحالية، والعلامة × بتأرشف المكون:</p>
           {ingredients.length ? (
             <ul className="mt-3 flex flex-wrap gap-2">
               {ingredients.map((g) => (
@@ -205,35 +211,42 @@ export default function MenuPage() {
         </form>
       </section>
 
-      <form onSubmit={addItem} className="grid gap-4 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-stone-100 sm:grid-cols-2">
-        <h2 className="flex items-center gap-2 font-bold text-stone-900 sm:col-span-2"><UtensilsCrossed size={18} className="text-amber-600" /> صنف جديد</h2>
+      <form onSubmit={addItem} className="grid gap-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-stone-100 sm:grid-cols-2">
+        <div className="sm:col-span-2">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold text-stone-900"><UtensilsCrossed size={20} className="text-amber-600" /> ٣. صنف جديد</h2>
+          <p className="mt-1 text-sm leading-6 text-stone-500">الصنف هو الأكلة نفسها بسعرها، وبيظهر للزبون جوه التصنيف اللي تختاره. بعد ما تضيفه اربطه بمكوناته من زرار «المكونات» في الكارت بتاعه.</p>
+        </div>
         <div>
-          <label htmlFor="item-name" className={labelClass}>اسم الصنف</label>
+          <label htmlFor="item-name" className={labelClass}>اسم الصنف <span className="font-normal text-stone-400">— الاسم اللي الزبون هيشوفه</span></label>
           <input id="item-name" required placeholder="مثال: برجر كلاسيك" value={itemForm.name}
             onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })} className={inputClass} />
         </div>
         <div>
-          <label htmlFor="item-category" className={labelClass}>التصنيف</label>
+          <label htmlFor="item-category" className={labelClass}>التصنيف <span className="font-normal text-stone-400">— القسم اللي الصنف هيظهر فيه</span></label>
           <select id="item-category" value={itemForm.categoryId}
             onChange={(e) => setItemForm({ ...itemForm, categoryId: Number(e.target.value) })} className={inputClass}>
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="item-price" className={labelClass}>السعر بالجنيه</label>
+          <label htmlFor="item-price" className={labelClass}>السعر بالجنيه <span className="font-normal text-stone-400">— سعر البيع للزبون</span></label>
           <input id="item-price" required type="number" min="0" step="0.01" placeholder="100" dir="ltr"
             value={itemForm.price} onChange={(e) => setItemForm({ ...itemForm, price: e.target.value })}
             className={`${inputClass} text-left`} />
         </div>
         <div>
-          <label htmlFor="item-desc" className={labelClass}>الوصف <span className="font-normal text-stone-400">(اختياري)</span></label>
+          <label htmlFor="item-desc" className={labelClass}>الوصف <span className="font-normal text-stone-400">(اختياري) — سطر صغير تحت اسم الصنف</span></label>
           <input id="item-desc" placeholder="وصف قصير يظهر للعميل" value={itemForm.description}
             onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })} className={inputClass} />
         </div>
         <button className="rounded-xl bg-stone-950 py-3 font-bold text-white transition hover:bg-stone-800 active:scale-[0.99] sm:col-span-2">إضافة الصنف</button>
       </form>
 
-      <section className="space-y-6">
+      <section className="space-y-8">
+        <div>
+          <h2 className="text-xl font-extrabold text-stone-900">أصناف المنيو الحالية</h2>
+          <p className="mt-1 text-sm leading-6 text-stone-500">كل كارت هو صنف. من تحت كل كارت تقدر تخليه متاح أو مش متاح، تعدل بياناته، ترفع صورته، تظبط مكوناته، أو تأرشفه.</p>
+        </div>
         {categories.map((cat) => (
           <div key={cat.id}>
             <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold text-stone-900">
@@ -261,7 +274,9 @@ export default function MenuPage() {
                     <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 font-extrabold text-amber-800">{egp(item.priceCents)}</span>
                   </div>
                   {item.ingredients.length > 0 && (
-                    <ul className="mt-3 flex flex-wrap gap-1.5">
+                    <>
+                    <p className="mt-3 text-xs font-bold text-stone-400">مكونات الصنف، واللي بعلامة + إضافة مدفوعة:</p>
+                    <ul className="mt-1.5 flex flex-wrap gap-1.5">
                       {item.ingredients.map((l) => (
                         <li key={l.ingredientId}
                           className={`rounded-full px-2.5 py-1 text-xs font-medium ${l.isDefault ? "bg-stone-100 text-stone-600" : "bg-green-50 text-green-700"}`}>
@@ -269,19 +284,20 @@ export default function MenuPage() {
                         </li>
                       ))}
                     </ul>
+                    </>
                   )}
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-stone-100 pt-4">
                     <button onClick={() => toggleAvailable(item)}
                       className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition active:scale-95 ${item.isAvailable ? "bg-green-100 text-green-800" : "bg-red-100 text-red-700"}`}>
                       <span className={`h-2 w-2 rounded-full ${item.isAvailable ? "bg-green-500" : "bg-red-500"}`} />
-                      {item.isAvailable ? "متاح" : "غير متاح"}
+                      {item.isAvailable ? "متاح للطلب" : "مش متاح"}
                     </button>
                     <button onClick={() => openEdit(item)}
                       className="flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
                       <Pencil size={13} /> تعديل
                     </button>
                     <label className="flex cursor-pointer items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
-                      <ImagePlus size={13} /> صورة
+                      <ImagePlus size={13} /> صورة الصنف
                       <input type="file" accept="image/*" className="hidden"
                         onChange={async (e) => {
                           const file = e.target.files?.[0];
@@ -292,11 +308,11 @@ export default function MenuPage() {
                     </label>
                     <button onClick={() => openIngredients(item)}
                       className="rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-700 transition hover:bg-amber-100 hover:text-amber-900 active:scale-95">
-                      المكونات
+                      مكونات الصنف
                     </button>
-                    <button onClick={() => archiveItem(item)} title="أرشفة"
-                      className="ms-auto rounded-full p-1.5 text-stone-400 transition hover:bg-red-50 hover:text-red-600" aria-label="أرشفة الصنف">
-                      <Archive size={16} />
+                    <button onClick={() => archiveItem(item)} title="أرشفة الصنف وإخفاؤه من المنيو"
+                      className="ms-auto flex items-center gap-1 rounded-full bg-stone-100 px-3 py-1.5 text-xs font-bold text-stone-500 transition hover:bg-red-50 hover:text-red-600 active:scale-95" aria-label="أرشفة الصنف">
+                      <Archive size={14} /> أرشفة
                     </button>
                   </div>
                 </article>
@@ -312,8 +328,9 @@ export default function MenuPage() {
         )}
       </section>
 
-      {totalPages > 1 && (
-        <nav className="flex items-center justify-center gap-2" aria-label="صفحات الأصناف">
+      {(
+        <nav className="flex flex-wrap items-center justify-center gap-2 rounded-3xl bg-white p-4 shadow-sm ring-1 ring-stone-100" aria-label="صفحات الأصناف">
+          <span className="w-full text-center text-sm font-bold text-stone-500">{totalItems} صنف · صفحة {page} من {totalPages}</span>
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
             className="flex items-center gap-1 rounded-full bg-white px-4 py-2 text-sm font-bold text-stone-700 shadow-sm ring-1 ring-stone-100 transition enabled:hover:bg-amber-50 disabled:opacity-40">
             <ChevronRight size={16} /> السابق
@@ -335,7 +352,7 @@ export default function MenuPage() {
       {items.some((i) => i.isArchived) && (
         <section className="rounded-3xl bg-stone-100/70 p-5 ring-1 ring-stone-200/60">
           <h2 className="mb-3 flex items-center gap-2 font-extrabold text-stone-700">
-            <Archive size={18} /> الأرشيف
+            <Archive size={18} /> الأرشيف <span className="text-sm font-medium text-stone-500">— أصناف مخفية من المنيو، تقدر ترجعها أو تحذفها نهائيًا</span>
             <span className="rounded-full bg-stone-200 px-2 py-0.5 text-xs font-bold text-stone-600">
               {items.filter((i) => i.isArchived).length}
             </span>
@@ -387,7 +404,8 @@ export default function MenuPage() {
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className={inputClass} />
               </div>
             </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <p className="mt-5 text-sm font-bold text-stone-700">اسم الصنف بلغات الزبون <span className="font-normal text-stone-400">— بتظهر في منيو الترابيزة لما الزبون يختار لغته، وسيبها فاضية لو مش محتاجها</span></p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {([["en", "الاسم بالإنجليزية"], ["ru", "الاسم بالروسية"], ["de", "الاسم بالألمانية"], ["it", "الاسم بالإيطالية"]] as const).map(([code, label]) => (
                 <div key={code}>
                   <label htmlFor={`edit-${code}`} className={labelClass}>{label}</label>
