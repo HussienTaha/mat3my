@@ -41,3 +41,34 @@ main > div { animation: rise 0.35s ease both; }
   #receipt-print, #receipt-print * { visibility: visible; }
   #receipt-print { position: absolute; inset: 0; padding: 16px; }
 }
+
+/* Animation enhancement pass */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+main section, main article { animation: fadeUp 0.45s ease both; }
+main section:nth-child(2) { animation-delay: 0.05s; }
+main section:nth-child(3) { animation-delay: 0.1s; }
+main article:nth-child(2) { animation-delay: 0.04s; }
+main article:nth-child(3) { animation-delay: 0.08s; }
+main article:nth-child(4) { animation-delay: 0.12s; }
+
+button, a { transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease; }
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:active:not(:disabled) { transform: scale(0.97); }
+
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.animate-pulse { animation: shimmer 1.4s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
