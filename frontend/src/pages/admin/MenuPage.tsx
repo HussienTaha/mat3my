@@ -408,40 +408,51 @@ export default function MenuPage() {
         <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
           <div className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6">
             <h2 className="mb-1 text-lg font-bold">مكونات {editing.name}</h2>
-            <p className="mb-4 text-sm text-stone-500">علّم على المكون، وحدد: افتراضي يقدر العميل يشيله، ولا إضافة مدفوعة يقدر يزودها.</p>
-            <div className="space-y-2">
+            <p className="mb-1 text-sm text-stone-500">علّم على المكون اللي الصنف ده بيحتويه أو يقدر الزبون يزوده، وبعدين حدد نوعه وسعره وكمية استهلاكه من المخزن.</p>
+            <p className="mb-4 rounded-xl bg-amber-50 p-3 text-xs leading-6 text-amber-800">مثال: «جبنة إضافية» نوعها إضافة مدفوعة، سعر الإضافة 20 ج.م، وبيستهلك 30 جرام من المخزن كل مرة الزبون يطلبها.</p>
+            <div className="space-y-3">
               {ingredients.map((g) => {
                 const link = links[g.id];
                 return (
-                  <div key={g.id} className="flex flex-wrap items-center gap-2 rounded-xl bg-stone-50 p-3">
-                    <label className="flex min-w-28 flex-1 items-center gap-2 font-medium">
-                      <input type="checkbox" checked={!!link}
+                  <div key={g.id} className="rounded-2xl border border-stone-200 bg-stone-50 p-4">
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={!!link} className="h-5 w-5 accent-amber-500"
                         onChange={(e) => setLinks((prev) => {
                           const next = { ...prev };
                           if (e.target.checked) next[g.id] = { isDefault: true, extraPrice: "0", recipeQty: "1" };
                           else delete next[g.id];
                           return next;
                         })} />
-                      {g.name}
+                      <span className="text-xs font-bold text-stone-500">اسم المكون:</span>
+                      <span className="font-bold text-stone-900">{g.name}</span>
                     </label>
                     {link && (
-                      <>
-                        <select value={link.isDefault ? "default" : "extra"}
-                          onChange={(e) => setLinks({ ...links, [g.id]: { ...link, isDefault: e.target.value === "default" } })}
-                          className="rounded-lg border border-stone-300 px-2 py-1.5 text-sm">
-                          <option value="default">افتراضي قابل للإزالة</option>
-                          <option value="extra">إضافة مدفوعة</option>
-                        </select>
-                        <span className="text-xs font-bold text-stone-500">بيستهلك</span>
-                        <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الوصفة"
-                          onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
-                          className="w-20 rounded-lg border border-stone-200 px-2 py-1 text-left text-sm" />
-                        {!link.isDefault && (
-                          <input type="number" min="0" step="0.01" dir="ltr" value={link.extraPrice}
+                      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-stone-600">نوع المكون</span>
+                          <select value={link.isDefault ? "default" : "extra"}
+                            onChange={(e) => setLinks({ ...links, [g.id]: { ...link, isDefault: e.target.value === "default" } })}
+                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-sm">
+                            <option value="default">افتراضي، الزبون يقدر يشيله</option>
+                            <option value="extra">إضافة مدفوعة، الزبون يقدر يزودها</option>
+                          </select>
+                          <span className="mt-1 block text-[11px] text-stone-400">الافتراضي داخل في سعر الصنف، والإضافة بسعر زيادة.</span>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-stone-600">سعر الإضافة (ج.م)</span>
+                          <input type="number" min="0" step="0.01" dir="ltr" value={link.extraPrice} disabled={link.isDefault}
                             onChange={(e) => setLinks({ ...links, [g.id]: { ...link, extraPrice: e.target.value } })}
-                            className="w-24 rounded-lg border border-stone-300 px-2 py-1.5 text-left text-sm" aria-label="سعر الإضافة" />
-                        )}
-                      </>
+                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-left text-sm disabled:bg-stone-100 disabled:text-stone-400" aria-label="سعر الإضافة بالجنيه" />
+                          <span className="mt-1 block text-[11px] text-stone-400">{link.isDefault ? "مش مطلوب، المكون الافتراضي داخل في السعر." : "المبلغ اللي هيتزود على الفاتورة لما الزبون يطلب الإضافة."}</span>
+                        </label>
+                        <label className="block">
+                          <span className="mb-1 block text-xs font-bold text-stone-600">بيستهلك من المخزن (جرام / مل)</span>
+                          <input type="number" min="0" dir="ltr" value={link.recipeQty} aria-label="كمية الاستهلاك من المخزن بالجرام أو المل"
+                            onChange={(e) => setLinks({ ...links, [g.id]: { ...link, recipeQty: e.target.value } })}
+                            className="w-full rounded-lg border border-stone-300 bg-white px-2 py-2 text-left text-sm" />
+                          <span className="mt-1 block text-[11px] text-stone-400">الكمية اللي هتتخصم من المخزن في كل أوردر.</span>
+                        </label>
+                      </div>
                     )}
                   </div>
                 );
