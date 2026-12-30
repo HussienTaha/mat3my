@@ -40,6 +40,15 @@ export function apiErrorMessage(err: unknown, fallback = "حصلت مشكلة، 
   if (axios.isAxiosError(err)) {
     const message: string | undefined = err.response?.data?.message;
     if (!message) return fallback;
+    if (message === "Validation error") {
+      const fields = err.response?.data?.errors ?? {};
+      if (fields.password) return "كلمة السر لازم تبقى 8 حروف أو أكتر";
+      if (fields.username) return "اسم المستخدم لازم يبقى 3 حروف إنجليزي أو أرقام على الأقل";
+      if (fields.pin) return "الرقم السري لازم يبقى 4 أرقام";
+      if (fields.name) return "الاسم قصير أوي";
+      if (fields.email) return "الإيميل مش مظبوط";
+      return "فيه بيانات ناقصة أو مش مظبوطة، راجع الخانات";
+    }
     if (message.startsWith("Out of stock:")) return `خلص من المخزون: ${message.slice("Out of stock:".length).trim()}`;
     return arabicMessages[message] ?? message;
   }
