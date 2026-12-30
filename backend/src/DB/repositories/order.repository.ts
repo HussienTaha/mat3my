@@ -5,15 +5,25 @@ const orderInclude = {
 };
 
 export const orderRepository = {
-  async monthlyItemCounts() {
-    const now = new Date();
-    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+  async itemCountsSince(start: Date) {
     const rows = await prisma.orderItem.groupBy({
       by: ["menuItemId"],
       where: { order: { status: { not: "CANCELLED" }, createdAt: { gte: start } } },
       _sum: { quantity: true },
     });
     return new Map(rows.map((r) => [r.menuItemId, r._sum.quantity ?? 0]));
+  },
+  async popularityCounts() {
+    const now = new Date();
+    const dayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const weekStart = new Date(dayStart.getTime() - 6 * 24 * 60 * 60 * 1000);
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const [day, week, month] = await Promise.all([
+      this.itemCountsSince(dayStart),
+      this.itemCountsSince(weekStart),
+      this.itemCountsSince(monthStart),
+    ]);
+    return { day, week, month };
   },
   async list(status: string | undefined, page: number, limit: number, date?: string) {
     const where: Record<string, unknown> = status ? { status: status as never } : {};

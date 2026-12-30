@@ -27,12 +27,12 @@ export const ordersService = {
     const [categories, paged, counts] = await Promise.all([
       menuRepository.listCategories(false),
       menuRepository.listItems(false, 1, 50),
-      orderRepository.monthlyItemCounts(),
+      orderRepository.popularityCounts(),
     ]);
     const available = paged.items.filter((i) => i.isAvailable);
     const ranked = [...available]
-      .sort((a, b) => (counts.get(b.id) ?? 0) - (counts.get(a.id) ?? 0))
-      .filter((i) => (counts.get(i.id) ?? 0) > 0)
+      .sort((a, b) => (counts.month.get(b.id) ?? 0) - (counts.month.get(a.id) ?? 0))
+      .filter((i) => (counts.month.get(i.id) ?? 0) > 0)
       .slice(0, 3)
       .map((i) => i.id);
     return {
@@ -40,7 +40,9 @@ export const ordersService = {
       categories,
       items: available.map((i) => ({
         ...i,
-        orderedThisMonth: counts.get(i.id) ?? 0,
+        orderedToday: counts.day.get(i.id) ?? 0,
+        orderedThisWeek: counts.week.get(i.id) ?? 0,
+        orderedThisMonth: counts.month.get(i.id) ?? 0,
         isBestSeller: ranked.includes(i.id),
       })),
     };

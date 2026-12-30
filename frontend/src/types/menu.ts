@@ -14,6 +14,8 @@ export interface MenuItem {
   isArchived: boolean; sortOrder: number;
   category: { id: number; name: string };
   ingredients: ItemIngredient[];
+  orderedToday?: number;
+  orderedThisWeek?: number;
   orderedThisMonth?: number;
   isBestSeller?: boolean;
 }

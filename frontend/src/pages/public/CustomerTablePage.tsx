@@ -24,6 +24,35 @@ const trackingSteps: { status: OrderStatus; label: string }[] = [
   { status: "SERVED", label: "وصل ترابيزتك" },
 ];
 
+
+function popularityStars(today: number, week: number, month: number): number {
+  // Each star needs a real milestone: day 5, week 20, month 50, month 100, month 200.
+  let stars = 0;
+  if (month >= 1) stars = 1;
+  if (today >= 5 || week >= 20) stars = Math.max(stars, 2);
+  if (month >= 50) stars = Math.max(stars, 3);
+  if (month >= 100) stars = Math.max(stars, 4);
+  if (month >= 200) stars = 5;
+  // Partial progress toward next star for smooth fill
+  const nextTargets = [1, 20, 50, 100, 200];
+  const current = stars === 0 ? 0 : nextTargets[stars - 1];
+  const next = nextTargets[stars] ?? 200;
+  const base = stars === 1 ? Math.max(week, month) : month;
+  const progress = stars >= 5 ? 0 : Math.min(0.9, Math.max(0, (base - current) / Math.max(1, next - current)));
+  return Math.min(5, stars + progress);
+}
+
+function Stars({ value }: { value: number }) {
+  return (
+    <span className="relative inline-block text-lg leading-none" dir="ltr" aria-label={`${value.toFixed(1)} stars`}>
+      <span className="text-stone-300">★★★★★</span>
+      <span className="absolute inset-y-0 left-0 overflow-hidden text-amber-500 transition-all duration-700" style={{ width: `${(value / 5) * 100}%` }}>
+        ★★★★★
+      </span>
+    </span>
+  );
+}
+
 export default function CustomerTablePage() {
   const { token } = useParams();
   const [state, setState] = useState<"loading" | "ok" | "error">("loading");
@@ -240,13 +269,21 @@ export default function CustomerTablePage() {
                         <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
-                      {(item.isBestSeller || (item.orderedThisMonth ?? 0) > 0) && (
-                        <div className="mt-2 flex flex-wrap items-center gap-2">
-                          {item.isBestSeller && (
-                            <span className="price-shine rounded-full bg-gradient-to-l from-amber-400 to-amber-600 px-3 py-1 text-xs font-extrabold text-stone-950 shadow">
-                              ★ {s.bestSeller}
-                            </span>
-                          )}
+                      {(item.orderedThisMonth ?? 0) > 0 && (
+                        <div className="mt-2 space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Stars value={popularityStars(item.orderedToday ?? 0, item.orderedThisWeek ?? 0, item.orderedThisMonth ?? 0)} />
+                            {item.isBestSeller && (
+                              <span className="price-shine rounded-full bg-gradient-to-l from-amber-400 to-amber-600 px-3 py-1 text-xs font-extrabold text-stone-950 shadow">
+                                ★ {s.bestSeller}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-xs font-bold text-stone-500">
+                            {s.today} {item.orderedToday ?? 0}× · {s.week} {item.orderedThisWeek ?? 0}× · {s.month} {item.orderedThisMonth ?? 0}×
+                          </p>
+                        </div>
+                      )}
                           {(item.orderedThisMonth ?? 0) > 0 && (
                             <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600">
                               {item.orderedThisMonth}× {s.orderedMonth}
