@@ -284,13 +284,6 @@ export default function CustomerTablePage() {
                           </p>
                         </div>
                       )}
-                          {(item.orderedThisMonth ?? 0) > 0 && (
-                            <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-bold text-stone-600">
-                              {item.orderedThisMonth}× {s.orderedMonth}
-                            </span>
-                          )}
-                        </div>
-                      )}
                       <button onClick={() => openCustomize(item)} disabled={!table.sessionOpen}
                         className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-stone-950 py-3 font-extrabold text-white shadow-lg transition enabled:hover:bg-stone-800 enabled:active:scale-[0.98] disabled:opacity-40">
                         <Plus size={18} /> {s.addCustomize}
