@@ -72,6 +72,8 @@ export default function CustomerTablePage() {
   const [lang, setLang] = useState<CustomerLang>(() => (localStorage.getItem("customer-lang") as CustomerLang) || "ar");
   const [langOpen, setLangOpen] = useState(false);
   const s = customerStrings[lang];
+  const localName = (entity: { name: string; nameTranslations?: Partial<Record<string, string>> }) =>
+    lang === "ar" ? entity.name : entity.nameTranslations?.[lang] || entity.name;
   const dir = customerLanguages.find((l) => l.code === lang)?.dir ?? "rtl";
   function changeLang(next: CustomerLang) { setLang(next); localStorage.setItem("customer-lang", next); }
   const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
@@ -119,13 +121,13 @@ export default function CustomerTablePage() {
     setCart((prev) => [...prev, {
       key: `${Date.now()}-${Math.random()}`,
       menuItemId: customizing.id,
-      name: customizing.name,
+      name: localName(customizing),
       quantity: 1,
       note: note || undefined,
       removedIngredientIds: removed,
       extraIngredientIds: extras,
       unitPriceCents,
-      removedNames: customizing.ingredients.filter((l) => removed.includes(l.ingredientId)).map((l) => l.ingredient.name),
+      removedNames: customizing.ingredients.filter((l) => removed.includes(l.ingredientId)).map((l) => localName(l.ingredient)),
       extraNames: extraLinks.map((l) => l.ingredient.name),
     }]);
     setCustomizing(null);
@@ -194,7 +196,7 @@ export default function CustomerTablePage() {
           {categories.map((cat) => (
             <a key={cat.id} href={`#cat-${cat.id}`}
               className="cat-chip shrink-0 rounded-full bg-stone-100 px-5 py-2.5 text-sm font-extrabold text-stone-700 hover:bg-gradient-to-l hover:from-amber-400 hover:to-amber-500 hover:text-stone-950 hover:shadow-lg hover:shadow-amber-500/30">
-              {cat.name}
+              {localName(cat)}
             </a>
           ))}
         </div>
@@ -251,7 +253,7 @@ export default function CustomerTablePage() {
           return (
             <section key={cat.id} id={`cat-${cat.id}`} className="scroll-mt-24">
               <h2 className="mb-3 flex items-center gap-2 text-2xl font-extrabold text-stone-900">
-                <span className="h-6 w-1.5 rounded-full bg-amber-500" /> {cat.name}
+                <span className="h-6 w-1.5 rounded-full bg-amber-500" /> {localName(cat)}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 {catItems.map((item) => (
@@ -265,7 +267,7 @@ export default function CustomerTablePage() {
                     )}
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-lg font-extrabold text-stone-900">{item.name}</h3>
+                        <h3 className="text-lg font-extrabold text-stone-900">{localName(item)}</h3>
                         <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
@@ -339,7 +341,7 @@ export default function CustomerTablePage() {
         <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
           <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6">
             <div className="mb-1 flex items-center justify-between">
-              <h2 className="text-xl font-extrabold text-stone-900">{customizing.name}</h2>
+              <h2 className="text-xl font-extrabold text-stone-900">{localName(customizing)}</h2>
               <button onClick={() => setCustomizing(null)} aria-label="إغلاق" className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100"><X size={18} /></button>
             </div>
             <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents)}</p>
@@ -354,7 +356,7 @@ export default function CustomerTablePage() {
                       <button key={l.ingredientId}
                         onClick={() => setRemoved(off ? removed.filter((id) => id !== l.ingredientId) : [...removed, l.ingredientId])}
                         className={`rounded-full px-4 py-2 text-sm font-bold transition ${off ? "bg-red-100 text-red-700 line-through" : "bg-stone-100 text-stone-700"}`}>
-                        {l.ingredient.name}
+                        {localName(l.ingredient)}
                       </button>
                     );
                   })}
@@ -371,7 +373,7 @@ export default function CustomerTablePage() {
                       <button key={l.ingredientId}
                         onClick={() => setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId])}
                         className={`rounded-full px-4 py-2 text-sm font-bold transition ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>
-                        + {l.ingredient.name} · {egp(l.extraPriceCents)}
+                        + {localName(l.ingredient)} · {egp(l.extraPriceCents)}
                       </button>
                     );
                   })}

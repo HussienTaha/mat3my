@@ -69,6 +69,7 @@ model AuditLog {
 model Category {
   id         Int        @id @default(autoincrement())
   name       String     @unique
+  nameTranslations Json @default("{}") @map("name_translations")
   sortOrder  Int        @default(0) @map("sort_order")
   isArchived Boolean    @default(false) @map("is_archived")
   createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -82,6 +83,7 @@ model MenuItem {
   id           Int                  @id @default(autoincrement())
   categoryId   Int                  @map("category_id")
   name         String
+  nameTranslations Json @default("{}") @map("name_translations")
   description  String?
   priceCents   Int                  @map("price_cents")
   imageUrl     String?              @map("image_url")
@@ -100,6 +102,7 @@ model MenuItem {
 model Ingredient {
   id         Int                  @id @default(autoincrement())
   name       String               @unique
+  nameTranslations Json @default("{}") @map("name_translations")
   unit       String               @default("piece")
   stockQty   Int                  @default(0) @map("stock_qty")
   minQty     Int                  @default(0) @map("min_qty")

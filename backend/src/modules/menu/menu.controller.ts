@@ -64,7 +64,7 @@ export async function listIngredients(req: AuthRequest, res: Response) {
   res.json({ success: true, data: await menuService.listIngredients(all(req)) });
 }
 export async function createIngredient(req: AuthRequest, res: Response) {
-  res.status(201).json({ success: true, data: await menuService.createIngredient(createIngredientSchema.parse(req.body).name) });
+  res.status(201).json({ success: true, data: await await (async () => { const dto = createIngredientSchema.parse(req.body); return menuService.createIngredient(dto.name, dto.nameTranslations); })() });
 }
 export async function updateIngredient(req: AuthRequest, res: Response) {
   res.json({ success: true, data: await menuService.updateIngredient(idParam(req), updateIngredientSchema.parse(req.body)) });

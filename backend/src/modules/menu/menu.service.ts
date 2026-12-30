@@ -12,13 +12,13 @@ function conflict(err: unknown): never {
 
 export const menuService = {
   listCategories: (all: boolean) => menuRepository.listCategories(all),
-  async createCategory(dto: { name: string; sortOrder: number }) {
+  async createCategory(dto: { name: string; sortOrder: number; nameTranslations?: Record<string, string> }) {
     const existing = await menuRepository.findCategoryByName(dto.name);
     if (existing) {
       if (!existing.isArchived) throw new AppError(409, "Name already exists");
       return menuRepository.updateCategory(existing.id, { isArchived: false });
     }
-    try { return await menuRepository.createCategory(dto.name, dto.sortOrder); } catch (e) { conflict(e); }
+    try { return await menuRepository.createCategory(dto.name, dto.sortOrder, dto.nameTranslations); } catch (e) { conflict(e); }
   },
   async updateCategory(id: number, dto: Record<string, unknown>) {
     if (dto.isArchived === true) {
@@ -50,13 +50,13 @@ export const menuService = {
   },
 
   listIngredients: (all: boolean) => menuRepository.listIngredients(all),
-  async createIngredient(name: string) {
+  async createIngredient(name: string, nameTranslations?: Record<string, string>) {
     const existing = await menuRepository.findIngredientByName(name);
     if (existing) {
       if (!existing.isArchived) throw new AppError(409, "Name already exists");
       return menuRepository.updateIngredient(existing.id, { isArchived: false });
     }
-    try { return await menuRepository.createIngredient(name); } catch (e) { conflict(e); }
+    try { return await menuRepository.createIngredient(name, nameTranslations); } catch (e) { conflict(e); }
   },
   async updateIngredient(id: number, dto: Record<string, unknown>) {
     try { return await menuRepository.updateIngredient(id, dto); } catch (e) { conflict(e); }

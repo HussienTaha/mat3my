@@ -26,7 +26,7 @@ export default function MenuPage() {
   const [itemForm, setItemForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
   const [editing, setEditing] = useState<MenuItem | null>(null);
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
-  const [editForm, setEditForm] = useState({ categoryId: 0, name: "", price: "", description: "" });
+  const [editForm, setEditForm] = useState({ categoryId: 0, name: "", price: "", description: "", en: "", ru: "", de: "", it: "" });
   const [links, setLinks] = useState<Record<number, { isDefault: boolean; extraPrice: string; recipeQty: string }>>({});
 
   const load = useCallback(async () => {
@@ -91,7 +91,7 @@ export default function MenuPage() {
   }
   function openEdit(item: MenuItem) {
     setEditingItem(item);
-    setEditForm({ categoryId: item.categoryId, name: item.name, price: String(item.priceCents / 100), description: item.description ?? "" });
+    setEditForm({ categoryId: item.categoryId, name: item.name, price: String(item.priceCents / 100), description: item.description ?? "", en: item.nameTranslations?.en ?? "", ru: item.nameTranslations?.ru ?? "", de: item.nameTranslations?.de ?? "", it: item.nameTranslations?.it ?? "" });
   }
   async function saveEdit(e: FormEvent) {
     e.preventDefault();
@@ -101,6 +101,7 @@ export default function MenuPage() {
         categoryId: editForm.categoryId, name: editForm.name,
         description: editForm.description || undefined,
         priceCents: Math.round(parseFloat(editForm.price) * 100),
+        nameTranslations: { en: editForm.en, ru: editForm.ru, de: editForm.de, it: editForm.it },
       });
       setEditingItem(null);
       toast("success", "التعديل اتحفظ");
@@ -385,6 +386,15 @@ export default function MenuPage() {
                 <input id="edit-desc" value={editForm.description}
                   onChange={(e) => setEditForm({ ...editForm, description: e.target.value })} className={inputClass} />
               </div>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              {([["en", "الاسم بالإنجليزية"], ["ru", "الاسم بالروسية"], ["de", "الاسم بالألمانية"], ["it", "الاسم بالإيطالية"]] as const).map(([code, label]) => (
+                <div key={code}>
+                  <label htmlFor={`edit-${code}`} className={labelClass}>{label}</label>
+                  <input id={`edit-${code}`} dir="ltr" value={editForm[code]}
+                    onChange={(e) => setEditForm({ ...editForm, [code]: e.target.value })} className={inputClass} />
+                </div>
+              ))}
             </div>
             <div className="mt-5 flex gap-2">
               <button className="flex-1 rounded-xl bg-amber-500 py-2.5 font-bold text-stone-950 transition hover:bg-amber-400">حفظ التعديل</button>
