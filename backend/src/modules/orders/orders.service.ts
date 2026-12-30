@@ -23,6 +23,7 @@ const transitions: Record<string, string[]> = {
 
 type OrderLineInput = CreateOrderDto["items"][number] & {
   extraPriceOverrides?: { ingredientId: number; priceCents: number }[];
+  customExtras?: { name: string; priceCents: number }[];
 };
 
 async function buildOrderLines(items: OrderLineInput[]) {
@@ -47,6 +48,10 @@ async function buildOrderLines(items: OrderLineInput[]) {
       const priceCents = overrides.get(ingredientId) ?? link.extraPriceCents;
       modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents });
       linePrice += priceCents;
+    }
+    for (const custom of line.customExtras ?? []) {
+      modifiers.push({ ingredientId: null, nameSnapshot: custom.name, kind: "EXTRA", priceCents: custom.priceCents });
+      linePrice += custom.priceCents;
     }
     for (const link of item.ingredients) {
       const removed = line.removedIngredientIds.includes(link.ingredientId);

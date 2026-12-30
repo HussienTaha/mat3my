@@ -9,6 +9,7 @@ export interface CartLineInput {
   removedIngredientIds: number[];
   extraIngredientIds: number[];
   extraPriceOverrides?: { ingredientId: number; priceCents: number }[];
+  customExtras?: { name: string; priceCents: number }[];
 }
 
 export const ordersService = {

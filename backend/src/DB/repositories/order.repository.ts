@@ -68,7 +68,7 @@ export const orderRepository = {
     deductions?: { ingredientId: number; qty: number }[];
     items: {
       menuItemId: number; nameSnapshot: string; priceCents: number; quantity: number; note?: string;
-      modifiers: { ingredientId: number; nameSnapshot: string; kind: string; priceCents: number }[];
+      modifiers: { ingredientId: number | null; nameSnapshot: string; kind: string; priceCents: number }[];
     }[];
   }) {
     return prisma.$transaction(async (tx) => {

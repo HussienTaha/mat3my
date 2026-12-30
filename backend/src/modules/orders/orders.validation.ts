@@ -27,6 +27,10 @@ const staffItemSchema = z.object({
     ingredientId: z.number().int().positive(),
     priceCents: z.number().int().min(0).max(100000),
   })).max(50).default([]),
+  customExtras: z.array(z.object({
+    name: z.string().trim().min(1).max(100),
+    priceCents: z.number().int().min(0).max(100000),
+  })).max(20).default([]),
 });
 
 export const createStaffOrderSchema = createOrderSchema.omit({ sessionCode: true, items: true }).extend({
