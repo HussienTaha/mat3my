@@ -72,6 +72,7 @@ export default function CustomerTablePage() {
   const [lang, setLang] = useState<CustomerLang>(() => (localStorage.getItem("customer-lang") as CustomerLang) || "ar");
   const [langOpen, setLangOpen] = useState(false);
   const s = customerStrings[lang];
+  const money = (cents: number) => lang === "ar" ? egp(cents) : `${(cents / 100).toFixed(2)} EGP`;
   const localName = (entity: { name: string; nameTranslations?: Partial<Record<string, string>> }) =>
     lang === "ar" ? entity.name : entity.nameTranslations?.[lang] || entity.name;
   const dir = customerLanguages.find((l) => l.code === lang)?.dir ?? "rtl";
@@ -268,7 +269,7 @@ export default function CustomerTablePage() {
                     <div className="p-4">
                       <div className="flex items-start justify-between gap-2">
                         <h3 className="text-lg font-extrabold text-stone-900">{localName(item)}</h3>
-                        <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{egp(item.priceCents)}</span>
+                        <span className="price-shine shrink-0 rounded-full bg-gradient-to-l from-amber-400 to-amber-500 px-3 py-1 font-extrabold text-stone-950 shadow">{money(item.priceCents)}</span>
                       </div>
                       {item.description && <p className="mt-1 text-sm text-stone-500">{item.description}</p>}
                       {(item.orderedThisMonth ?? 0) > 0 && (
@@ -331,7 +332,7 @@ export default function CustomerTablePage() {
             <button onClick={sendOrder} disabled={sending || sessionCode.length !== 4}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3.5 text-lg font-extrabold text-stone-950 transition hover:bg-amber-400 disabled:opacity-50">
               <ShoppingBasket size={20} />
-              {sending ? s.sending : `${s.sendOrder} · ${egp(totalCents)}`}
+              {sending ? s.sending : `${s.sendOrder} · ${money(totalCents)}`}
             </button>
           </div>
         </div>
@@ -344,7 +345,7 @@ export default function CustomerTablePage() {
               <h2 className="text-xl font-extrabold text-stone-900">{localName(customizing)}</h2>
               <button onClick={() => setCustomizing(null)} aria-label="إغلاق" className="rounded-full p-1.5 text-stone-400 hover:bg-stone-100"><X size={18} /></button>
             </div>
-            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents)}</p>
+            <p className="mb-4 font-bold text-amber-700">{money(customizing.priceCents)}</p>
 
             {customizing.ingredients.some((l) => l.isDefault) && (
               <>
@@ -373,7 +374,7 @@ export default function CustomerTablePage() {
                       <button key={l.ingredientId}
                         onClick={() => setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId])}
                         className={`rounded-full px-4 py-2 text-sm font-bold transition ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>
-                        + {localName(l.ingredient)} · {egp(l.extraPriceCents)}
+                        + {localName(l.ingredient)} · {money(l.extraPriceCents)}
                       </button>
                     );
                   })}
