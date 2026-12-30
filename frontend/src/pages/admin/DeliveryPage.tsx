@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Bike, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { api, apiErrorMessage } from "../../api/client";
 import { EmptyState, PageSpinner, Toasts, type ToastData } from "../../components/ui/feedback";
+import ReceiptModal, { type ReceiptData } from "../../components/ui/ReceiptModal";
 import { menuService } from "../../services/menu.service";
 import { ordersService, type CartLineInput } from "../../services/orders.service";
 import { egp, type MenuItem } from "../../types/menu";
@@ -36,6 +37,7 @@ export default function DeliveryPage() {
   const [extraPrices, setExtraPrices] = useState<Record<number, string>>({});
   const [customExtras, setCustomExtras] = useState<{ name: string; price: string }[]>([]);
   const [sending, setSending] = useState(false);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const toast = useCallback((kind: ToastData["kind"], message: string) => {
     setToasts((prev) => [...prev.slice(-2), { id: Date.now() + Math.random(), kind, message }]);
@@ -115,7 +117,18 @@ export default function DeliveryPage() {
 
   async function pay(order: Order, method: "CASH" | "CARD") {
     try {
-      await api.post(`/payments/orders/${order.id}/pay`, { method });
+      const invoice = (await api.post(`/payments/orders/${order.id}/pay`, { method })).data.data;
+      setReceipt({
+        invoiceId: invoice.id, typeLabel: order.type === "DELIVERY" ? "دليفري" : "تيك أواي",
+        method: method === "CASH" ? "كاش" : "كارت",
+        paidAt: new Date().toLocaleString("ar-EG"),
+        customerName: order.customerName, customerPhone: order.customerPhone,
+        customerAddress: order.type === "DELIVERY" ? order.customerAddress : null,
+        items: order.items,
+        subtotalCents: order.totalCents - (order.deliveryFeeCents ?? 0),
+        deliveryFeeCents: order.deliveryFeeCents ?? 0,
+        totalCents: order.totalCents,
+      });
       toast("success", `الأوردر #${order.id} اتدفع ${method === "CASH" ? "كاش" : "كارت"} ودخل خزنة الدليفري والتيك أواي`);
       await load();
     } catch (err) { toast("error", apiErrorMessage(err)); }
@@ -127,6 +140,7 @@ export default function DeliveryPage() {
   return (
     <div className="space-y-6">
       <Toasts toasts={toasts} dismiss={(id) => setToasts((prev) => prev.filter((x) => x.id !== id))} />
+      {receipt && <ReceiptModal receipt={receipt} onClose={() => setReceipt(null)} />}
       <h1 className="text-2xl font-extrabold text-stone-900">الدليفري والتيك أواي</h1>
 
       <section className="rounded-3xl bg-white p-5 shadow-md ring-1 ring-stone-100">
