@@ -38,6 +38,7 @@ export default function CustomerTablePage() {
   const [sentOrderId, setSentOrderId] = useState<number | null>(null);
   const [tracked, setTracked] = useState<Order[]>([]);
   const [error, setError] = useState("");
+  const [sessionCode, setSessionCode] = useState(() => sessionStorage.getItem(`session-code-${token}`) ?? "");
   const [brand, setBrand] = useState<{ name: string; logoUrl: string | null }>({ name: "مطعمي", logoUrl: null });
   useEffect(() => {
     api.get("/public/branding").then((res) => {
@@ -99,7 +100,8 @@ export default function CustomerTablePage() {
     if (!token || cart.length === 0) return;
     setSending(true); setError("");
     try {
-      const order = await ordersService.createTableOrder(token, cart.map(({ key, name, unitPriceCents, removedNames, extraNames, ...line }) => line));
+      const order = await ordersService.createTableOrder(token, cart.map(({ key, name, unitPriceCents, removedNames, extraNames, ...line }) => line), undefined, sessionCode || undefined);
+      sessionStorage.setItem(`session-code-${token}`, sessionCode);
       setSentOrderId(order.id);
       setTracked((prev) => [order, ...prev]);
       setCart([]);
@@ -251,7 +253,13 @@ export default function CustomerTablePage() {
                 </li>
               ))}
             </ul>
-            <button onClick={sendOrder} disabled={sending}
+            <label className="mb-3 block">
+              <span className="mb-1 block text-sm font-bold text-stone-700">كود الجلسة من الويتر</span>
+              <input value={sessionCode} inputMode="numeric" maxLength={4} placeholder="4 أرقام"
+                onChange={(e) => setSessionCode(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                className="w-full rounded-2xl border border-stone-200 px-4 py-3 text-center text-xl font-extrabold tracking-[0.4em] outline-none focus:border-amber-500" dir="ltr" />
+            </label>
+            <button onClick={sendOrder} disabled={sending || sessionCode.length !== 4}
               className="flex w-full items-center justify-center gap-2 rounded-2xl bg-amber-500 py-3.5 text-lg font-extrabold text-stone-950 transition hover:bg-amber-400 disabled:opacity-50">
               <ShoppingBasket size={20} />
               {sending ? "بيتبعت للمطبخ..." : `ابعت الأوردر · ${egp(totalCents)}`}

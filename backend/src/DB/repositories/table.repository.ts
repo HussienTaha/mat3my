@@ -39,7 +39,8 @@ export const tableRepository = {
   },
   openSession(tableId: number, openedById: number) {
     return prisma.$transaction(async (tx) => {
-      const session = await tx.tableSession.create({ data: { tableId, openedById } });
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const session = await tx.tableSession.create({ data: { tableId, openedById, code } });
       await tx.restaurantTable.update({ where: { id: tableId }, data: { status: "OCCUPIED" } });
       return session;
     });

@@ -9,6 +9,7 @@ export const createOrderSchema = z.object({
     extraIngredientIds: z.array(z.number().int().positive()).max(50).default([]),
   })).min(1).max(50),
   note: z.string().trim().max(500).optional(),
+  sessionCode: z.string().trim().regex(/^\d{4}$/).optional(),
 });
 
 export const updateOrderStatusSchema = z.object({

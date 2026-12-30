@@ -131,6 +131,11 @@ export default function TablesPage() {
               <p className="mt-3 flex items-center gap-1.5 text-sm text-stone-500">
                 <Users size={15} /> {table.capacity} كراسي
                 {table.openSession && <span>· جلسة مفتوحة من {new Date(table.openSession.openedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}</span>}
+                {table.openSession?.code && (
+                  <span className="mt-2 block rounded-xl bg-amber-100 px-3 py-2 text-center text-lg font-extrabold tracking-[0.3em] text-amber-900">
+                    كود الجلسة: {table.openSession.code}
+                  </span>
+                )}
               </p>
               <div className="mt-4 flex flex-wrap gap-2 border-t border-stone-100 pt-4">
                 {table.openSession ? (

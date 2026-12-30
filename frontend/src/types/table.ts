@@ -8,7 +8,7 @@ export interface RestaurantTable {
   status: TableStatus;
   qrToken: string;
   isArchived: boolean;
-  openSession: { id: number; openedAt: string } | null;
+  openSession: { id: number; openedAt: string; code?: string | null } | null;
 }
 
 export const tableStatusLabels: Record<TableStatus, string> = {

@@ -158,6 +158,7 @@ model TableSession {
   tableId    Int             @map("table_id")
   table      RestaurantTable @relation(fields: [tableId], references: [id])
   openedById Int?            @map("opened_by_id")
+  code       String?         @map("code")
   openedAt   DateTime        @default(now()) @map("opened_at") @db.Timestamptz
   closedAt   DateTime?       @map("closed_at") @db.Timestamptz
 

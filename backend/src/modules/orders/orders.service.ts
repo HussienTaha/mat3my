@@ -48,6 +48,9 @@ export const ordersService = {
     if (!table || table.isArchived) throw new AppError(404, "Table not found");
     const session = table.sessions[0];
     if (!session) throw new AppError(409, "Table session is not open");
+    if (session.code && dto.sessionCode !== session.code) {
+      throw new AppError(403, "Session code is required or wrong");
+    }
     const recent = await orderRepository.countRecentBySession(session.id, new Date(Date.now() - 60_000));
     if (recent >= 5) throw new AppError(429, "Too many orders, wait a minute");
 
