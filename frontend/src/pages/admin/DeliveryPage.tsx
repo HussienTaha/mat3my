@@ -33,6 +33,7 @@ export default function DeliveryPage() {
   const [customizing, setCustomizing] = useState<MenuItem | null>(null);
   const [removed, setRemoved] = useState<number[]>([]);
   const [extras, setExtras] = useState<number[]>([]);
+  const [extraPrices, setExtraPrices] = useState<Record<number, string>>({});
   const [sending, setSending] = useState(false);
 
   const toast = useCallback((kind: ToastData["kind"], message: string) => {
@@ -55,16 +56,18 @@ export default function DeliveryPage() {
   const cartTotal = cart.reduce((s, l) => s + l.unitPriceCents * l.quantity, 0);
   const feeCents = type === "DELIVERY" ? Math.round((parseFloat(fee) || 0) * 100) : 0;
 
-  function openCustomize(item: MenuItem) { setCustomizing(item); setRemoved([]); setExtras([]); }
+  function openCustomize(item: MenuItem) { setCustomizing(item); setRemoved([]); setExtras([]); setExtraPrices({}); }
   function addToCart() {
     if (!customizing) return;
-    const extraPrice = customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).reduce((s, l) => s + l.extraPriceCents, 0);
+    const overrides = extras.map((ingredientId) => ({ ingredientId, priceCents: Math.round((parseFloat(extraPrices[ingredientId] ?? "") || 0) * 100) }));
+    if (overrides.some((o) => o.priceCents < 0)) { toast("error", "سعر الإضافة مينفعش يبقى بالسالب"); return; }
+    const extraPrice = overrides.reduce((sum, o) => sum + o.priceCents, 0);
     setCart((prev) => [...prev, {
       key: `${customizing.id}-${Date.now()}`, menuItemId: customizing.id, quantity: 1,
-      removedIngredientIds: removed, extraIngredientIds: extras,
+      removedIngredientIds: removed, extraIngredientIds: extras, extraPriceOverrides: overrides,
       name: customizing.name, unitPriceCents: customizing.priceCents + extraPrice,
       removedNames: customizing.ingredients.filter((l) => removed.includes(l.ingredientId)).map((l) => l.ingredient.name),
-      extraNames: customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).map((l) => l.ingredient.name),
+      extraNames: customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).map((l) => `${l.ingredient.name} (${egp(overrides.find((o) => o.ingredientId === l.ingredientId)?.priceCents ?? l.extraPriceCents)})`),
     }]);
     setCustomizing(null);
     toast("success", "اتضاف للسلة");
@@ -81,7 +84,7 @@ export default function DeliveryPage() {
         type, customerName: name.trim(), customerPhone: phone.trim(),
         customerAddress: type === "DELIVERY" ? address.trim() : undefined,
         deliveryFeeCents: feeCents,
-        items: cart.map(({ menuItemId, quantity, removedIngredientIds, extraIngredientIds }) => ({ menuItemId, quantity, removedIngredientIds, extraIngredientIds })),
+        items: cart.map(({ menuItemId, quantity, removedIngredientIds, extraIngredientIds, extraPriceOverrides }) => ({ menuItemId, quantity, removedIngredientIds, extraIngredientIds, extraPriceOverrides })),
       });
       toast("success", `الأوردر #${order.id} اتبعت للمطبخ`);
       setCart([]); setName(""); setPhone(""); setAddress(""); setFee("");
@@ -231,7 +234,7 @@ export default function DeliveryPage() {
         <div className="fixed inset-0 z-10 flex items-end justify-center bg-black/50 p-4 sm:items-center" role="dialog" aria-modal="true">
           <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-3xl bg-white p-6">
             <h2 className="text-xl font-extrabold">{customizing.name}</h2>
-            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents + customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).reduce((sum, l) => sum + l.extraPriceCents, 0))}</p>
+            <p className="mb-4 font-bold text-amber-700">{egp(customizing.priceCents + extras.reduce((sum, id) => sum + Math.round((parseFloat(extraPrices[id] ?? "") || 0) * 100), 0))}</p>
             {customizing.ingredients.some((l) => l.isDefault) && (
               <>
                 <h3 className="mb-2 font-bold">شيل اللي الزبون مش عاوزه</h3>
@@ -249,9 +252,25 @@ export default function DeliveryPage() {
                 <div className="mb-4 flex flex-wrap gap-2">
                   {customizing.ingredients.map((l) => {
                     const on = extras.includes(l.ingredientId);
-                    return <button key={l.ingredientId} onClick={() => { setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId]); if (!on) setRemoved(removed.filter((id) => id !== l.ingredientId)); }} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>+ {l.ingredient.name}{l.extraPriceCents > 0 ? ` · ${egp(l.extraPriceCents)}` : ""}</button>;
+                    return <button key={l.ingredientId} onClick={() => { setExtras(on ? extras.filter((id) => id !== l.ingredientId) : [...extras, l.ingredientId]); if (!on) { setRemoved(removed.filter((id) => id !== l.ingredientId)); setExtraPrices((prev) => ({ ...prev, [l.ingredientId]: String(l.extraPriceCents / 100) })); } }} className={`rounded-full px-4 py-2 text-sm font-bold ${on ? "bg-green-600 text-white" : "bg-green-50 text-green-700"}`}>+ {l.ingredient.name}{l.extraPriceCents > 0 ? ` · ${egp(l.extraPriceCents)}` : ""}</button>;
                   })}
                 </div>
+                {extras.length > 0 && (
+                  <div className="mb-4 space-y-2">
+                    <h3 className="font-bold">سعر كل إضافة (تقدر تغيّره)</h3>
+                    {customizing.ingredients.filter((l) => extras.includes(l.ingredientId)).map((l) => (
+                      <label key={l.ingredientId} className="flex items-center justify-between gap-3 rounded-xl bg-green-50 px-4 py-2.5">
+                        <span className="font-bold text-green-800">{l.ingredient.name}</span>
+                        <span className="flex items-center gap-1.5">
+                          <input type="number" min="0" step="0.5" dir="ltr" value={extraPrices[l.ingredientId] ?? String(l.extraPriceCents / 100)}
+                            onChange={(e) => setExtraPrices((prev) => ({ ...prev, [l.ingredientId]: e.target.value }))}
+                            className="w-24 rounded-lg border border-green-200 bg-white px-2.5 py-1.5 text-left font-extrabold outline-none focus:border-green-500" />
+                          <span className="text-sm font-bold text-green-800">ج.م</span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </>
             )}
             <div className="flex gap-2">

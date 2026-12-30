@@ -21,7 +21,11 @@ const transitions: Record<string, string[]> = {
 };
 
 
-async function buildOrderLines(items: CreateOrderDto["items"]) {
+type OrderLineInput = CreateOrderDto["items"][number] & {
+  extraPriceOverrides?: { ingredientId: number; priceCents: number }[];
+};
+
+async function buildOrderLines(items: OrderLineInput[]) {
   const built = [];
   const deductions = new Map<number, number>();
   let totalCents = 0;
@@ -36,11 +40,13 @@ async function buildOrderLines(items: CreateOrderDto["items"]) {
       if (!link || !link.isDefault || !link.isRemovable) throw new AppError(400, "Ingredient cannot be removed");
       modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "REMOVED", priceCents: 0 });
     }
+    const overrides = new Map((line.extraPriceOverrides ?? []).map((o) => [o.ingredientId, o.priceCents]));
     for (const ingredientId of line.extraIngredientIds) {
       const link = links.get(ingredientId);
       if (!link) throw new AppError(400, "Extra is not available for this item");
-      modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents: link.extraPriceCents });
-      linePrice += link.extraPriceCents;
+      const priceCents = overrides.get(ingredientId) ?? link.extraPriceCents;
+      modifiers.push({ ingredientId, nameSnapshot: link.ingredient.name, kind: "EXTRA", priceCents });
+      linePrice += priceCents;
     }
     for (const link of item.ingredients) {
       const removed = line.removedIngredientIds.includes(link.ingredientId);
